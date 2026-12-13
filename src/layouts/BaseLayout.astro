@@ -1,0 +1,49 @@
+---
+// Document shell (framework-owned): head, SEO, fonts, icons and the skip link. No visual design.
+import { Font } from 'astro:assets';
+import SEO from '../components/core/SEO.astro';
+import type { SeoProps } from '../lib/seo';
+import type { SiteConfig } from '../lib/types';
+import { site as siteConfig } from '../site.config';
+import '../styles/index.css';
+
+export interface Props extends SeoProps {
+  lang?: string;
+}
+
+const site: SiteConfig = siteConfig;
+const { lang = site.lang, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SEO {...seo} />
+    {site.fonts.map((font) => <Font cssVariable={font.cssVariable} preload={font.preload} />)}
+    {site.icons.svg && <link rel="icon" href={site.icons.svg} type="image/svg+xml" />}
+    {site.icons.ico && <link rel="icon" href={site.icons.ico} sizes="32x32" />}
+    {site.icons.appleTouch && <link rel="apple-touch-icon" href={site.icons.appleTouch} />}
+    {site.themeColor && <meta name="theme-color" content={site.themeColor} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link visually-hidden" href="#main">{site.labels.skipLink}</a>
+    <slot />
+  </body>
+</html>
+
+<style>
+  /* Hidden by .visually-hidden until focused; then shown at the top left. */
+  .skip-link:focus {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-skip-link, 1000);
+    padding: 0.5rem 1rem;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+</style>

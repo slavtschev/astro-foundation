@@ -1,0 +1,15 @@
+---
+// Project shell (project-owned): header, main and footer around every page.
+import BaseLayout, { type Props as BaseProps } from './BaseLayout.astro';
+
+export type Props = BaseProps;
+---
+
+<BaseLayout {...Astro.props}>
+  <slot name="head" slot="head" />
+  {/* TODO(project): site header component */}
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+  {/* TODO(project): site footer component */}
+</BaseLayout>
