@@ -228,8 +228,9 @@ try {
         };
       });
 
-      const root = document.querySelector('main') ?? document.body;
-      const sections = [...root.children]
+      // Top-level blocks in page order: header and footer, plus main's children in place of main.
+      const sections = [...document.body.children]
+        .flatMap((el) => (el.tagName === 'MAIN' ? [...el.children] : [el]))
         .map((el) => ({ el, r: el.getBoundingClientRect() }))
         .filter(({ r }) => r.height > 40)
         .map(({ el, r }) => ({ selector: path(el), y: Math.round(r.top + scrollY), height: Math.round(r.height) }));

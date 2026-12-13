@@ -162,8 +162,13 @@ for (const file of files.filter((f) => /\.(html|xml|txt|css|js|mjs|json|webmanif
   if (/\blocalhost\b|127\.0\.0\.1/.test(readFileSync(file, 'utf8'))) report('error', rel(file), 'contains localhost or 127.0.0.1');
 }
 
-// 5. Markers in dist/, src/ and public/.
-for (const file of [...files, ...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'public'))]) {
+// 5. Markers in dist/, src/ and public/. A dist/ file copied unchanged from public/ is reported once, as the public/ file.
+const PUBLIC = join(ROOT, 'public');
+const copiedFromPublic = (file) => {
+  const source = join(PUBLIC, relative(DIST, file));
+  return existsSync(source) && readFileSync(source, 'utf8') === readFileSync(file, 'utf8');
+};
+for (const file of [...files.filter((f) => !copiedFromPublic(f)), ...walk(join(ROOT, 'src')), ...walk(PUBLIC)]) {
   if (!/\.(html|xml|txt|css|js|mjs|ts|astro|md|mdx|json|svg)$/.test(file)) continue;
   const lines = readFileSync(file, 'utf8').split('\n');
   const hits = lines.flatMap((line, i) => [...line.matchAll(/TODO\([a-z]+\)/g)].map((m) => `${i + 1}:${m[0]}`));

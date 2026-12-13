@@ -34,7 +34,7 @@ Measure, fix and re-measure. Arguments: `$ARGUMENTS`
 ## Correction loop
 
 1. **Run.** `npm run qa -- --grep "<page-id>/"` for a page, `--grep "<page-id>/<section-id>"` for one section, plus `--project=fidelity-<viewport-id>` for one viewport. No `--grep` runs everything. Test titles are `{page}/{section}`, `{page}/page` (full page) and `{page}/checks` (style checks).
-2. **Read** `qa/results/summary.md`. It lists every comparison, worst first: status, diff ratio, section height difference, failed style checks and image paths.
+2. **Read** `qa/results/summary.md`. It lists every comparison, worst first: status, diff ratio, section height difference, failed style checks and image paths. PASS rows show no ratio, because Playwright measures only comparisons that exceed the tolerance; the exact ratios of passing sections come from calibration mode.
 3. **Look.** For each DIFF, open its diff, actual and expected images. Name each discrepancy concretely: the element, the property, the direction and the approximate size.
 4. **Measure before fixing.** Run `npm run qa:inspect -- --url <route> --viewport <id> --selector "<css selector>"` on the build. Compare it with the HANDOFF value, and for HTML designs with the same selector on the design (`--source <page-id>`). Write down expected, actual and the difference.
 5. **Classify** each discrepancy:

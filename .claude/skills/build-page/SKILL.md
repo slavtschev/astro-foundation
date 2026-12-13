@@ -24,7 +24,7 @@ When the handoff and the reference image disagree, the approved reference wins. 
 
 ## Foundation (first run, or when called with `foundation`)
 
-1. **Fonts.** Move the font files from `design/assets/` to `src/assets/fonts/` with `git mv`. Add the families to `src/fonts.config.ts` (local provider, only the weights and styles listed in §3.2). Name each Fonts API variable `--ff-{family-slug}`, e.g. `--ff-brand-sans`. Add each one to `site.fonts` in `src/site.config.ts`, with `preload: true` only for families used above the fold. Then map the roles in `tokens.css`, e.g. `--font-body: var(--ff-brand-sans);`.
+1. **Fonts.** If §3.2 lists only system fonts, skip the Fonts API: write the stack into the role token (`--font-body: Arial, Helvetica, sans-serif;`) and go to step 2. Otherwise move the font files from `design/assets/` to `src/assets/fonts/` with `git mv`. Add the families to `src/fonts.config.ts` (local provider, only the weights and styles listed in §3.2). Name each Fonts API variable `--ff-{family-slug}`, e.g. `--ff-brand-sans`. Add each one to `site.fonts` in `src/site.config.ts`, with `preload: true` only for families used above the fold. Then map the roles in `tokens.css`, e.g. `--font-body: var(--ff-brand-sans);`.
 2. **Tokens.** Write `src/styles/tokens.css` from §3 and §4, following `docs/design-tokens.md`:
    - keep all ten contract tokens;
    - write a `--bp-*` token for each breakpoint;
