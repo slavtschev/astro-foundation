@@ -1,0 +1,45 @@
+{
+  "name": "astro-foundation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "foundation": {
+    "version": "1.0.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check && node scripts/lint-styles.mjs",
+    "format": "prettier --write .",
+    "fluid": "node scripts/fluid.mjs",
+    "verify": "npm run check && astro build && node scripts/check-dist.mjs",
+    "verify:release": "npm run check && astro build && node scripts/check-dist.mjs --strict",
+    "qa": "node qa/run.mjs fidelity",
+    "qa:calibrate": "node qa/run.mjs calibrate",
+    "qa:smoke": "node qa/run.mjs smoke",
+    "qa:regression": "node qa/run.mjs regression",
+    "qa:approve": "node qa/run.mjs approve",
+    "qa:references": "node qa/references.mjs",
+    "qa:inspect": "node qa/inspect.mjs",
+    "qa:report": "playwright show-report qa/results/html",
+    "qa:selftest": "node qa/selftest.mjs",
+    "qa:install": "playwright install chromium"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

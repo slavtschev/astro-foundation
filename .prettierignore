@@ -1,0 +1,8 @@
+dist
+.astro
+qa/results
+qa/.cache
+qa/baselines
+design
+package-lock.json
+*.md

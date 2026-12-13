@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.netlify/
+.env
+.env.*
+!.env.example
+qa/results/
+qa/.cache/
+test-results/
+playwright-report/
+.DS_Store
