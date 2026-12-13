@@ -1,0 +1,59 @@
+---
+// A responsive image from Sanity's CDN (framework-owned, from extras/sanity). No styling.
+// Query the asset with metadata { dimensions } so width and height prevent layout shift.
+import type { SanityImageSource } from '@sanity/image-url';
+import { srcSet, urlFor } from '../../lib/sanity/image';
+
+interface Props {
+  image: SanityImageSource & {
+    asset?: { metadata?: { dimensions?: { width: number; height: number } } };
+    crop?: { top: number; bottom: number; left: number; right: number };
+  };
+  alt: string;
+  widths?: number[];
+  sizes?: string;
+  aspectRatio?: number; // width ÷ height
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  image,
+  alt,
+  widths = [320, 640, 960, 1280, 1920],
+  sizes = '100vw',
+  aspectRatio,
+  priority = false,
+  class: className,
+} = Astro.props;
+
+const largest = Math.max(...widths);
+const dims = image.asset?.metadata?.dimensions;
+const crop = image.crop;
+// The cropped ratio of the original, unless an aspect ratio is forced.
+const ratio =
+  aspectRatio ??
+  (dims
+    ? (dims.width * (1 - (crop?.left ?? 0) - (crop?.right ?? 0))) /
+      (dims.height * (1 - (crop?.top ?? 0) - (crop?.bottom ?? 0)))
+    : undefined);
+const width = largest;
+const height = ratio ? Math.round(largest / ratio) : undefined;
+const src = (aspectRatio
+  ? urlFor(image).width(largest).height(Math.round(largest / aspectRatio)).fit('crop')
+  : urlFor(image).width(largest)
+).url();
+---
+
+<img
+  src={src}
+  srcset={srcSet(image, widths, { aspectRatio })}
+  sizes={sizes}
+  width={width}
+  height={height}
+  alt={alt}
+  loading={priority ? 'eager' : 'lazy'}
+  decoding={priority ? 'sync' : 'async'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  class={className}
+/>

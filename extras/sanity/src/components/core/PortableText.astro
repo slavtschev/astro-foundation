@@ -1,0 +1,12 @@
+---
+// Portable Text rendering (framework-owned, from extras/sanity). Default HTML; pass `components`
+// for custom block types and marks, styled with the project's text styles.
+import { PortableText as AstroPortableText } from 'astro-portabletext';
+import type { PortableTextProps } from 'astro-portabletext/types';
+
+type Props = PortableTextProps;
+
+const { value, components } = Astro.props;
+---
+
+<AstroPortableText value={value} components={components} />
