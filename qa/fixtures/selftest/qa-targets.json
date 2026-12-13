@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "viewports": {
+    "mobile": { "width": 390, "height": 844 },
+    "desktop": { "width": 1440, "height": 900 }
+  },
+  "source": {
+    "type": "html",
+    "pages": { "home": "qa/fixtures/selftest/design/home.html" }
+  },
+  "referenceDir": "qa/.cache/selftest/reference",
+  "tolerance": { "pixelThreshold": 0.2, "maxDiffRatio": 0.02, "sizePx": 2, "stylePx": 1 },
+  "pages": [
+    {
+      "id": "home",
+      "path": "/",
+      "sections": [
+        { "id": "hero", "sourceSelector": "[data-section='hero']" },
+        { "id": "cards", "sourceSelector": "[data-section='cards']" },
+        { "id": "footer", "sourceSelector": "[data-section='footer']" }
+      ],
+      "checks": [
+        { "viewport": "desktop", "selector": "[data-section='hero'] h1", "expect": { "font-size": "72px" } }
+      ]
+    }
+  ]
+}

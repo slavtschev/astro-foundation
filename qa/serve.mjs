@@ -92,7 +92,8 @@ export function startServer({ dir, port, host = '127.0.0.1' }) {
     server.once('error', fail);
     server.listen(port, host, () =>
       done({
-        url: `http://${host}:${port}`,
+        // Port 0 picks a free port; report the one actually bound.
+        url: `http://${host}:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}`,
         close: () => new Promise((closed) => server.close(() => closed())),
       }),
     );

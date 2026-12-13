@@ -1,0 +1,9 @@
+/* Applied to every QA screenshot (framework-owned). */
+astro-dev-toolbar,
+[data-qa-hide] {
+  visibility: hidden !important;
+}
+
+* {
+  caret-color: transparent !important;
+}
