@@ -1,0 +1,188 @@
+---
+// Tokens preview at /dev/tokens (framework-owned, dev server only).
+// Shows every custom property in tokens.css and every .text-* class in typography.css, grouped
+// by the naming grammar, so the values can be checked against the HANDOFF §3 tables.
+// Literal values are fine here: lint-styles ignores src/dev/.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import tokensCss from '../styles/tokens.css?raw';
+import typographyCss from '../styles/typography.css?raw';
+
+const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+// First declaration of each token; later ones (inside @media) are counted as overrides.
+const tokens = new Map<string, { value: string; overrides: number }>();
+for (const [, name, value] of strip(tokensCss).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+  const known = tokens.get(name);
+  if (known) known.overrides += 1;
+  else tokens.set(name, { value: value.trim(), overrides: 0 });
+}
+const textClasses = [
+  ...new Set([...strip(typographyCss).matchAll(/\.(text-[\w-]+)/g)].map((m) => m[1])),
+];
+
+const GROUPS = [
+  { id: 'color', title: 'Colours', test: /^--(color|palette)-/, kind: 'swatch' },
+  { id: 'font', title: 'Font roles', test: /^--font-/, kind: 'font' },
+  { id: 'text', title: 'Text style tokens', test: /^--text-/, kind: 'row' },
+  { id: 'space', title: 'Spacing', test: /^--space-/, kind: 'bar' },
+  { id: 'layout', title: 'Layout', test: /^--(container|page|grid)-/, kind: 'row' },
+  { id: 'bp', title: 'Breakpoints', test: /^--bp-/, kind: 'list' },
+  { id: 'radius', title: 'Radii', test: /^--radius-/, kind: 'radius' },
+  { id: 'shadow', title: 'Shadows', test: /^--shadow-/, kind: 'shadow' },
+] as const;
+
+const all = [...tokens.entries()].map(([name, t]) => ({ name, ...t }));
+const grouped = GROUPS.map((g) => ({ ...g, items: all.filter((t) => g.test.test(t.name)) }));
+const other = all.filter((t) => !GROUPS.some((g) => g.test.test(t.name)));
+---
+
+<BaseLayout title="Tokens" description="Design tokens preview (dev only)." noindex>
+  <main id="main" class="dev-tokens">
+    <h1>Tokens <small>{tokens.size} tokens · {textClasses.length} text styles</small></h1>
+
+    <section>
+      <h2>Text styles</h2>
+      {textClasses.length === 0 && <p class="empty">No .text-* classes in typography.css yet.</p>}
+      {
+        textClasses.map((cls) => (
+          <div class="specimen">
+            <code>.{cls}</code>
+            <span class="metrics" data-metrics-for={cls} />
+            <p class={cls} data-specimen={cls}>The quick brown fox jumps over the lazy dog</p>
+          </div>
+        ))
+      }
+    </section>
+
+    {
+      grouped.map((g) => (
+        <section data-group={g.id}>
+          <h2>{g.title}</h2>
+          {g.items.length === 0 && <p class="empty">None defined.</p>}
+          <ul role="list" class={`items items--${g.kind}`}>
+            {g.items.map((t) => (
+              <li>
+                {g.kind === 'swatch' && <span class="swatch" style={`background: var(${t.name})`} />}
+                {g.kind === 'bar' && <span class="bar" style={`width: var(${t.name})`} />}
+                {g.kind === 'radius' && <span class="sample" style={`border-radius: var(${t.name})`} />}
+                {g.kind === 'shadow' && <span class="sample" style={`box-shadow: var(${t.name})`} />}
+                {g.kind === 'font' && <span class="font" style={`font-family: var(${t.name})`}>Aa Bb Cc 123</span>}
+                <code>{t.name}</code>
+                <span class="value">{t.value}</span>
+                {t.overrides > 0 && <span class="note">+{t.overrides} override(s) in queries</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section data-group="other">
+      <h2>Other</h2>
+      {other.length === 0 && <p class="empty">None defined.</p>}
+      <ul role="list" class="items items--row">
+        {
+          other.map((t) => (
+            <li>
+              <code>{t.name}</code>
+              <span class="value">{t.value}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  // Computed size and line height of each specimen, at the current viewport width.
+  for (const el of document.querySelectorAll<HTMLElement>('[data-specimen]')) {
+    const out = document.querySelector(`[data-metrics-for="${el.dataset.specimen}"]`);
+    const cs = getComputedStyle(el);
+    if (out) out.textContent = `${cs.fontSize} / ${cs.lineHeight} · ${cs.fontWeight} · ${cs.fontFamily}`;
+  }
+</script>
+
+<style>
+  .dev-tokens {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #1f2328;
+    background: #fff;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+  h1 small {
+    font-size: 14px;
+    font-weight: 400;
+    color: #656d76;
+  }
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 2rem 0 0.75rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid #d0d7de;
+  }
+  code {
+    font-family: ui-monospace, monospace;
+    font-size: 13px;
+  }
+  .empty,
+  .value,
+  .note,
+  .metrics {
+    color: #656d76;
+  }
+  .items {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .items li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .items--swatch {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
+  .swatch {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 6px;
+    border: 1px solid #d0d7de;
+  }
+  .bar {
+    display: block;
+    height: 1rem;
+    min-width: 1px;
+    background: #8250df;
+  }
+  .sample {
+    width: 4rem;
+    height: 3rem;
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+  }
+  .font {
+    font-size: 20px;
+  }
+  .specimen {
+    padding: 0.75rem 0;
+    border-bottom: 1px dashed #d0d7de;
+  }
+  .specimen p {
+    margin-top: 0.25rem;
+  }
+  .metrics {
+    margin-left: 0.75rem;
+  }
+</style>
