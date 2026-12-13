@@ -19,7 +19,9 @@ const MODES = {
 const [mode, ...rest] = process.argv.slice(2);
 const config = MODES[mode];
 if (!config) {
-  console.error(`Usage: node qa/run.mjs <${Object.keys(MODES).join('|')}> [--no-build] [playwright args…]`);
+  console.error(
+    `Usage: node qa/run.mjs <${Object.keys(MODES).join('|')}> [--no-build] [playwright args…]`,
+  );
   process.exit(1);
 }
 

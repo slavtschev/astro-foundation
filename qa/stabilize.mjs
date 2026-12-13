@@ -13,7 +13,8 @@ export async function stabilize(page, { hide = [] } = {}) {
   });
   await page.evaluate(async () => {
     const frame = () => new Promise((done) => requestAnimationFrame(() => done(undefined)));
-    for (const img of document.querySelectorAll('img[loading="lazy"]')) img.setAttribute('loading', 'eager');
+    for (const img of document.querySelectorAll('img[loading="lazy"]'))
+      img.setAttribute('loading', 'eager');
     // Scroll through the page to trigger lazy loading and reveal effects, then back to the top.
     const step = Math.max(window.innerHeight, 1);
     for (let y = 0; y < document.documentElement.scrollHeight; y += step) {

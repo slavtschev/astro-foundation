@@ -13,7 +13,8 @@ const EXCLUDED = [TOKENS, join(SRC, 'dev') + sep];
 
 const COLOR =
   /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
-const LENGTH = /-?\d*\.?\d+(?:px|rem|em|ex|ch|pt|pc|cm|mm|in|q|vw|vh|vi|vb|vmin|vmax|svh|lvh|dvh|cqi|cqw|%)/i;
+const LENGTH =
+  /-?\d*\.?\d+(?:px|rem|em|ex|ch|pt|pc|cm|mm|in|q|vw|vh|vi|vb|vmin|vmax|svh|lvh|dvh|cqi|cqw|%)/i;
 
 /** @param {string} dir @returns {string[]} */
 function walk(dir) {
@@ -32,7 +33,9 @@ const stripComments = (/** @type {string} */ css) =>
 function breakpoints() {
   if (!existsSync(TOKENS)) return new Set();
   const css = stripComments(readFileSync(TOKENS, 'utf8'));
-  return new Set([...css.matchAll(/--bp-[\w-]+\s*:\s*([^;]+);/g)].map((m) => m[1].trim().toLowerCase()));
+  return new Set(
+    [...css.matchAll(/--bp-[\w-]+\s*:\s*([^;]+);/g)].map((m) => m[1].trim().toLowerCase()),
+  );
 }
 
 /**
@@ -46,7 +49,9 @@ function lintCss(css, lineAt, bps) {
   const text = stripComments(css);
   const found = [];
   // Declarations: a property after `{`, `;` or the chunk start, and a value ending at `;` or `}`.
-  for (const m of text.matchAll(/(?<=^|[{;])\s*(--[\w-]+|[a-z-]+)\s*:\s*([^;{}]*?)\s*(?=[;}]|$)/gi)) {
+  for (const m of text.matchAll(
+    /(?<=^|[{;])\s*(--[\w-]+|[a-z-]+)\s*:\s*([^;{}]*?)\s*(?=[;}]|$)/gi,
+  )) {
     const prop = m[1].toLowerCase();
     const value = m[2].trim();
     if (!value || prop.startsWith('--')) {
@@ -66,7 +71,11 @@ function lintCss(css, lineAt, bps) {
       push('font-size-literal', `${prop}: ${value}`);
     }
     function push(/** @type {string} */ rule, /** @type {string} */ snippet) {
-      found.push({ line: lineAt(/** @type {number} */ (m.index) + m[0].indexOf(m[1])), rule, snippet });
+      found.push({
+        line: lineAt(/** @type {number} */ (m.index) + m[0].indexOf(m[1])),
+        rule,
+        snippet,
+      });
     }
   }
   // Query widths must be --bp-* values.
@@ -121,5 +130,7 @@ for (const file of files) {
 }
 
 for (const f of findings) console.log(`${f.file}:${f.line}  ${f.rule}  ${f.snippet}`);
-console.log(`lint-styles: ${findings.length} finding${findings.length === 1 ? '' : 's'} in ${files.length} files`);
+console.log(
+  `lint-styles: ${findings.length} finding${findings.length === 1 ? '' : 's'} in ${files.length} files`,
+);
 process.exit(findings.length ? 1 : 0);

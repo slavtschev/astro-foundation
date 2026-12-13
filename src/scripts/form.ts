@@ -30,7 +30,8 @@ function fieldsOf(form: HTMLFormElement): Field[] {
 
 function messageFor(field: Field): string {
   for (const [key, suffix] of MESSAGES) {
-    if (field.validity[key]) return field.getAttribute(`data-msg-${suffix}`) ?? field.validationMessage;
+    if (field.validity[key])
+      return field.getAttribute(`data-msg-${suffix}`) ?? field.validationMessage;
   }
   return field.validationMessage;
 }

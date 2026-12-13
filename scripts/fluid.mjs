@@ -26,7 +26,9 @@ if (from === undefined || to === undefined) {
   const targets = 'design/qa-targets.json';
   if (existsSync(targets)) {
     const viewports = Object.values(JSON.parse(readFileSync(targets, 'utf8')).viewports ?? {});
-    const all = viewports.map((v) => Number(/** @type {{ width: number }} */ (v).width)).filter(Boolean);
+    const all = viewports
+      .map((v) => Number(/** @type {{ width: number }} */ (v).width))
+      .filter(Boolean);
     if (all.length >= 2) widths = [Math.min(...all), Math.max(...all)];
   }
   from ??= String(widths[0]);

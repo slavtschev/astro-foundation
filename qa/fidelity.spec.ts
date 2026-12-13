@@ -45,12 +45,19 @@ for (const target of targets?.pages ?? []) {
     testInfo.annotations.push({
       type: 'qa:compare',
       description: JSON.stringify({
-        page: target.id, section: null, viewport: vp.id, refHeight,
-        buildHeight: pageHeight, deltaHeight: pageHeight - refHeight, clip,
+        page: target.id,
+        section: null,
+        viewport: vp.id,
+        refHeight,
+        buildHeight: pageHeight,
+        deltaHeight: pageHeight - refHeight,
+        clip,
       }),
     });
     await expect.soft(page).toHaveScreenshot(refName(target.id, vp.id), {
-      fullPage: true, clip, mask: masks(page, target),
+      fullPage: true,
+      clip,
+      mask: masks(page, target),
     });
   });
 
@@ -59,7 +66,8 @@ for (const target of targets?.pages ?? []) {
       const vp = viewportOf(testInfo);
       if (!covers(vp.id)) return noRef(testInfo, `${target.id} has no ${vp.id} design`);
       const ref = join(refDir, refName(target.id, vp.id, section.id));
-      if (!existsSync(ref)) return noRef(testInfo, `no reference crop ${refName(target.id, vp.id, section.id)}`);
+      if (!existsSync(ref))
+        return noRef(testInfo, `no reference crop ${refName(target.id, vp.id, section.id)}`);
 
       const refHeight = pngSize(ref).height;
       const pageHeight = await open(page, target);
@@ -70,19 +78,36 @@ for (const target of targets?.pages ?? []) {
         const r = node.getBoundingClientRect();
         return { top: Math.round(r.top + window.scrollY), height: Math.round(r.height) };
       });
-      const clip = { x: 0, y: top, width: vp.width, height: Math.max(1, Math.min(refHeight, pageHeight - top)) };
+      const clip = {
+        x: 0,
+        y: top,
+        width: vp.width,
+        height: Math.max(1, Math.min(refHeight, pageHeight - top)),
+      };
       testInfo.annotations.push({
         type: 'qa:compare',
         description: JSON.stringify({
-          page: target.id, section: section.id, viewport: vp.id, refHeight, buildHeight: height,
-          deltaHeight: height - refHeight, top, refBox: section.box?.[vp.id] ?? null, clip,
+          page: target.id,
+          section: section.id,
+          viewport: vp.id,
+          refHeight,
+          buildHeight: height,
+          deltaHeight: height - refHeight,
+          top,
+          refBox: section.box?.[vp.id] ?? null,
+          clip,
         }),
       });
       await expect.soft(page).toHaveScreenshot(refName(target.id, vp.id, section.id), {
-        fullPage: true, clip, mask: masks(page, target),
+        fullPage: true,
+        clip,
+        mask: masks(page, target),
       });
       expect
-        .soft(Math.abs(height - refHeight), `section height ${height}px vs reference ${refHeight}px`)
+        .soft(
+          Math.abs(height - refHeight),
+          `section height ${height}px vs reference ${refHeight}px`,
+        )
         .toBeLessThanOrEqual(tolerance!.sizePx);
     });
   }
@@ -101,11 +126,16 @@ for (const target of targets?.pages ?? []) {
             const cs = getComputedStyle(node);
             const r = node.getBoundingClientRect();
             const box: Record<string, number> = {
-              'box.x': r.left + window.scrollX, 'box.y': r.top + window.scrollY,
-              'box.width': r.width, 'box.height': r.height,
+              'box.x': r.left + window.scrollX,
+              'box.y': r.top + window.scrollY,
+              'box.width': r.width,
+              'box.height': r.height,
             };
             return Object.fromEntries(
-              props.map((p) => [p, p in box ? `${Math.round(box[p] * 100) / 100}px` : cs.getPropertyValue(p)]),
+              props.map((p) => [
+                p,
+                p in box ? `${Math.round(box[p] * 100) / 100}px` : cs.getPropertyValue(p),
+              ]),
             );
           }, Object.keys(check.expect))
         : {};
@@ -116,11 +146,22 @@ for (const target of targets?.pages ?? []) {
         testInfo.annotations.push({
           type: 'qa:check',
           description: JSON.stringify({
-            page: target.id, viewport: vp.id, selector: check.selector, property, expected, actual: value, pass,
+            page: target.id,
+            viewport: vp.id,
+            selector: check.selector,
+            property,
+            expected,
+            actual: value,
+            pass,
           }),
         });
         expect
-          .soft(pass, found ? `${check.selector} ${property}: expected ${expected}, got ${value}` : `no element: ${check.selector}`)
+          .soft(
+            pass,
+            found
+              ? `${check.selector} ${property}: expected ${expected}, got ${value}`
+              : `no element: ${check.selector}`,
+          )
           .toBe(true);
       }
     }
@@ -133,7 +174,12 @@ function matches(property: string, expected: string, actual: string, stylePx: nu
   const a = actual.trim().match(px);
   if (e && a) return Math.abs(Number(e[1]) - Number(a[1])) <= stylePx;
   if (property === 'font-family') {
-    const first = (v: string) => v.split(',')[0].trim().replace(/^["']|["']$/g, '').toLowerCase();
+    const first = (v: string) =>
+      v
+        .split(',')[0]
+        .trim()
+        .replace(/^["']|["']$/g, '')
+        .toLowerCase();
     return first(expected) === first(actual);
   }
   const norm = (v: string) => v.replace(/\s+/g, ' ').trim();

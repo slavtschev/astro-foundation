@@ -3,7 +3,9 @@ import { normalizePath } from './url';
 export type NavItem = { label: string; href: string };
 
 const pathOf = (value: string | URL) =>
-  normalizePath(typeof value === 'string' ? new URL(value, 'http://local').pathname : value.pathname);
+  normalizePath(
+    typeof value === 'string' ? new URL(value, 'http://local').pathname : value.pathname,
+  );
 
 /**
  * Whether a navigation link is the current page or the section it belongs to.

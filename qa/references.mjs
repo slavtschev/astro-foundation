@@ -25,7 +25,8 @@ if (opt.page && !pages.length) {
   console.error(`qa:references: no page "${opt.page}" in ${rel(paths.targets)}.`);
   process.exit(1);
 }
-const viewportsOf = (/** @type {typeof pages[number]} */ p) => p.viewports ?? Object.keys(targets.viewports);
+const viewportsOf = (/** @type {typeof pages[number]} */ p) =>
+  p.viewports ?? Object.keys(targets.viewports);
 
 /** @type {string[][]} */
 const table = [['Page', 'Viewport', 'File', 'Size', 'Sections']];
@@ -51,7 +52,9 @@ if (targets.source?.type !== 'html') {
     }
   }
   print();
-  console.log(`\nSource type "${targets.source?.type ?? 'unset'}": put the exports in ${rel(targets.referenceDir)}/ with the names above.`);
+  console.log(
+    `\nSource type "${targets.source?.type ?? 'unset'}": put the exports in ${rel(targets.referenceDir)}/ with the names above.`,
+  );
   process.exit(problems ? 1 : 0);
 }
 
@@ -106,14 +109,22 @@ try {
           return { y: Math.round(r.top + window.scrollY), height: Math.round(r.height) };
         }, section.sourceSelector);
         if (!box) {
-          errors.push(`${page.id}/${section.id} (${vp}): sourceSelector ${section.sourceSelector} matches nothing in ${rel(sources[i])}`);
+          errors.push(
+            `${page.id}/${section.id} (${vp}): sourceSelector ${section.sourceSelector} matches nothing in ${rel(sources[i])}`,
+          );
           continue;
         }
         ((boxes[page.id] ??= {})[section.id] ??= {})[vp] = box;
         measured += 1;
       }
       const s = pngSize(file);
-      table.push([page.id, vp, rel(file), `${s.width}×${s.height}`, `${measured}/${page.sections.length} measured`]);
+      table.push([
+        page.id,
+        vp,
+        rel(file),
+        `${s.width}×${s.height}`,
+        `${measured}/${page.sections.length} measured`,
+      ]);
       await context.close();
     }
   }
@@ -124,7 +135,9 @@ try {
 
 print();
 if (errors.length) {
-  console.error(`\nqa:references: ${errors.length} selector(s) matched nothing. Boxes were not written.\n  - ${errors.join('\n  - ')}`);
+  console.error(
+    `\nqa:references: ${errors.length} selector(s) matched nothing. Boxes were not written.\n  - ${errors.join('\n  - ')}`,
+  );
   process.exit(1);
 }
 
@@ -137,7 +150,9 @@ for (const page of raw.pages) {
   }
 }
 writeFileSync(paths.targets, JSON.stringify(raw, null, 2) + '\n');
-console.log(`\nBoxes written to ${rel(paths.targets)}. Open each reference image and check it shows the approved design.`);
+console.log(
+  `\nBoxes written to ${rel(paths.targets)}. Open each reference image and check it shows the approved design.`,
+);
 
 function print() {
   const widths = table[0].map((_, c) => Math.max(...table.map((r) => r[c].length)));

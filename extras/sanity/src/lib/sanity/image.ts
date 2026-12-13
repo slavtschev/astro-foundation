@@ -18,7 +18,10 @@ export function srcSet(
   return widths
     .map((w) => {
       const url = aspectRatio
-        ? urlFor(source).width(w).height(Math.round(w / aspectRatio)).fit('crop')
+        ? urlFor(source)
+            .width(w)
+            .height(Math.round(w / aspectRatio))
+            .fit('crop')
         : urlFor(source).width(w);
       return `${url.url()} ${w}w`;
     })

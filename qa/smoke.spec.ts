@@ -15,13 +15,18 @@ for (const route of routes) {
   test(`smoke${route}`, async ({ page, baseURL }, testInfo) => {
     const origin = new URL(baseURL!).origin;
     const problems: string[] = [];
-    page.on('console', (msg) => msg.type() === 'error' && problems.push(`console error: ${msg.text()}`));
+    page.on(
+      'console',
+      (msg) => msg.type() === 'error' && problems.push(`console error: ${msg.text()}`),
+    );
     page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
     page.on('requestfailed', (req) => {
-      if (new URL(req.url()).origin === origin) problems.push(`request failed: ${req.url()} (${req.failure()?.errorText})`);
+      if (new URL(req.url()).origin === origin)
+        problems.push(`request failed: ${req.url()} (${req.failure()?.errorText})`);
     });
     page.on('response', (res) => {
-      if (new URL(res.url()).origin === origin && res.status() >= 400) problems.push(`HTTP ${res.status()}: ${res.url()}`);
+      if (new URL(res.url()).origin === origin && res.status() >= 400)
+        problems.push(`HTTP ${res.status()}: ${res.url()}`);
     });
 
     const response = await page.goto(route);
@@ -30,7 +35,11 @@ for (const route of routes) {
 
     // Images: alt attribute present and the file decoded.
     const images = await page.$$eval('img', (imgs) =>
-      imgs.map((img) => ({ src: img.currentSrc || img.src, alt: img.hasAttribute('alt'), loaded: img.naturalWidth > 0 })),
+      imgs.map((img) => ({
+        src: img.currentSrc || img.src,
+        alt: img.hasAttribute('alt'),
+        loaded: img.naturalWidth > 0,
+      })),
     );
     for (const img of images) {
       if (!img.alt) problems.push(`image without alt: ${img.src}`);
@@ -47,7 +56,11 @@ for (const route of routes) {
           exceptions
             .filter((e: { rule: string }) => e.rule === violation.id)
             .map((e: { selector: string }) =>
-              page.locator(String(node.target[0])).first().evaluate((el, sel) => el.matches(sel), e.selector).catch(() => false),
+              page
+                .locator(String(node.target[0]))
+                .first()
+                .evaluate((el, sel) => el.matches(sel), e.selector)
+                .catch(() => false),
             ),
         );
         if (!excepted.some(Boolean)) nodes.push(selector);
@@ -61,15 +74,22 @@ for (const route of routes) {
     // Horizontal overflow at every sweep width.
     for (const width of SWEEP_WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
-      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
       const overflow = await page.evaluate(() => {
         const vw = window.innerWidth;
         if (document.documentElement.scrollWidth <= vw + 1) return null;
         const describe = (el: Element) =>
           el.tagName.toLowerCase() +
           (el.id ? `#${el.id}` : '') +
-          (el.getAttribute('data-section') ? `[data-section="${el.getAttribute('data-section')}"]` : '') +
-          [...el.classList].slice(0, 2).map((c) => `.${c}`).join('');
+          (el.getAttribute('data-section')
+            ? `[data-section="${el.getAttribute('data-section')}"]`
+            : '') +
+          [...el.classList]
+            .slice(0, 2)
+            .map((c) => `.${c}`)
+            .join('');
         const offenders = [...document.body.querySelectorAll('*')]
           .map((el) => ({ el, right: el.getBoundingClientRect().right }))
           .filter(({ right }) => right > vw + 1)
@@ -78,7 +98,9 @@ for (const route of routes) {
         return { scrollWidth: document.documentElement.scrollWidth, offenders };
       });
       if (overflow) {
-        problems.push(`horizontal overflow at ${width}px: scrollWidth ${overflow.scrollWidth}px; ${overflow.offenders.join(', ')}`);
+        problems.push(
+          `horizontal overflow at ${width}px: scrollWidth ${overflow.scrollWidth}px; ${overflow.offenders.join(', ')}`,
+        );
       }
     }
 

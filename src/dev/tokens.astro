@@ -38,57 +38,64 @@ const other = all.filter((t) => !GROUPS.some((g) => g.test.test(t.name)));
 
 <BaseLayout title="Tokens" description="Design tokens preview (dev only)." noindex>
   <main id="main" class="dev-tokens">
-    <h1>Tokens <small>{tokens.size} tokens · {textClasses.length} text styles</small></h1>
+    <h1>
+      Tokens{' '}
+      <small>
+        {tokens.size} tokens · {textClasses.length} text styles
+      </small>
+    </h1>
 
     <section>
       <h2>Text styles</h2>
       {textClasses.length === 0 && <p class="empty">No .text-* classes in typography.css yet.</p>}
-      {
-        textClasses.map((cls) => (
-          <div class="specimen">
-            <code>.{cls}</code>
-            <span class="metrics" data-metrics-for={cls} />
-            <p class={cls} data-specimen={cls}>The quick brown fox jumps over the lazy dog</p>
-          </div>
-        ))
-      }
+      {textClasses.map((cls) => (
+        <div class="specimen">
+          <code>.{cls}</code>
+          <span class="metrics" data-metrics-for={cls} />
+          <p class={cls} data-specimen={cls}>
+            The quick brown fox jumps over the lazy dog
+          </p>
+        </div>
+      ))}
     </section>
 
-    {
-      grouped.map((g) => (
-        <section data-group={g.id}>
-          <h2>{g.title}</h2>
-          {g.items.length === 0 && <p class="empty">None defined.</p>}
-          <ul role="list" class={`items items--${g.kind}`}>
-            {g.items.map((t) => (
-              <li>
-                {g.kind === 'swatch' && <span class="swatch" style={`background: var(${t.name})`} />}
-                {g.kind === 'bar' && <span class="bar" style={`width: var(${t.name})`} />}
-                {g.kind === 'radius' && <span class="sample" style={`border-radius: var(${t.name})`} />}
-                {g.kind === 'shadow' && <span class="sample" style={`box-shadow: var(${t.name})`} />}
-                {g.kind === 'font' && <span class="font" style={`font-family: var(${t.name})`}>Aa Bb Cc 123</span>}
-                <code>{t.name}</code>
-                <span class="value">{t.value}</span>
-                {t.overrides > 0 && <span class="note">+{t.overrides} override(s) in queries</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    }
+    {grouped.map((g) => (
+      <section data-group={g.id}>
+        <h2>{g.title}</h2>
+        {g.items.length === 0 && <p class="empty">None defined.</p>}
+        <ul role="list" class={`items items--${g.kind}`}>
+          {g.items.map((t) => (
+            <li>
+              {g.kind === 'swatch' && <span class="swatch" style={`background: var(${t.name})`} />}
+              {g.kind === 'bar' && <span class="bar" style={`width: var(${t.name})`} />}
+              {g.kind === 'radius' && (
+                <span class="sample" style={`border-radius: var(${t.name})`} />
+              )}
+              {g.kind === 'shadow' && <span class="sample" style={`box-shadow: var(${t.name})`} />}
+              {g.kind === 'font' && (
+                <span class="font" style={`font-family: var(${t.name})`}>
+                  Aa Bb Cc 123
+                </span>
+              )}
+              <code>{t.name}</code>
+              <span class="value">{t.value}</span>
+              {t.overrides > 0 && <span class="note">+{t.overrides} override(s) in queries</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
 
     <section data-group="other">
       <h2>Other</h2>
       {other.length === 0 && <p class="empty">None defined.</p>}
       <ul role="list" class="items items--row">
-        {
-          other.map((t) => (
-            <li>
-              <code>{t.name}</code>
-              <span class="value">{t.value}</span>
-            </li>
-          ))
-        }
+        {other.map((t) => (
+          <li>
+            <code>{t.name}</code>
+            <span class="value">{t.value}</span>
+          </li>
+        ))}
       </ul>
     </section>
   </main>
@@ -99,7 +106,8 @@ const other = all.filter((t) => !GROUPS.some((g) => g.test.test(t.name)));
   for (const el of document.querySelectorAll<HTMLElement>('[data-specimen]')) {
     const out = document.querySelector(`[data-metrics-for="${el.dataset.specimen}"]`);
     const cs = getComputedStyle(el);
-    if (out) out.textContent = `${cs.fontSize} / ${cs.lineHeight} · ${cs.fontWeight} · ${cs.fontFamily}`;
+    if (out)
+      out.textContent = `${cs.fontSize} / ${cs.lineHeight} · ${cs.fontWeight} · ${cs.fontFamily}`;
   }
 </script>
 

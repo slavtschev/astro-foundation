@@ -221,3 +221,54 @@ Not added, because Claude Code or the platform already covers them: deploying (N
 ## 13. Versions and upgrades
 
 Exact versions are chosen at build time and recorded in `CHANGELOG.md`. Upgrade paths (`npx @astrojs/upgrade`, Playwright browsers, framework updates in existing projects) are in `maintaining.md`.
+
+## 14. Implementation notes (v1.0.0)
+
+Deviations from the implementation handoff and corrections to provided files, each with its reason.
+
+### Build and configuration
+
+| Change | Reason |
+|---|---|
+| `build.inlineStylesheets: 'never'` in `astro.config.ts` | Astro inlines small stylesheets by default, so the placeholder page shipped no CSS file. AC-2 requires exactly one CSS file |
+| `fonts.config.ts` is typed `NonNullable<AstroUserConfig<never, never, LocalProvider[]>['fonts']>` | The plain `AstroUserConfig['fonts']` resolves `options` to `undefined`, so a local family with `options.variants` failed `astro check`. The provider-aware type accepts valid variants and still rejects unknown options |
+| The skip link uses the `.visually-hidden` utility, with `z-index: var(--z-skip-link, 1000)` when focused | Reuses the one hiding pattern instead of a second copy in the scoped style; the token is optional |
+| `disclosure.ts` with `data-close-at` closes again when the query stops matching | Without it, a panel opened above the breakpoint stays open and unreachable after resizing down |
+
+### Tooling
+
+| Change | Reason |
+|---|---|
+| `check-dist`: the description length warning is skipped when the description contains `TODO(` | The marker is already reported. AC-1 requires that `verify` shows only marker warnings on the template |
+| `check-dist`: a missing `og:image` is a warning in indexable mode and info otherwise | Share previews matter only once the site is public; the template has no image |
+| `check-dist`: indexable mode accepts `noindex` on pages that are not in the sitemap | A `.mjs` script cannot import `site.config.ts`. The sitemap integration already applies `sitemapExclude`, so sitemap membership is the same list |
+| `check-dist`: a `dist/` file copied unchanged from `public/` is reported once, as the `public/` file | Found in the dry run: the placeholder favicon was reported twice |
+| `.prettierignore` also lists `qa/fixtures` and `.claude` | The self-test build fixture must stay byte-identical to the design fixture, and provided files are not reformatted |
+
+### QA system
+
+| Change | Reason |
+|---|---|
+| `qa/serve.mjs` accepts port `0` (a free port) and reports the port it bound | `references` and `inspect` start their own servers next to a running QA server |
+| `qa/setup.ts` does nothing when `QA_MODE` is smoke, regression or approve | Those modes don't use references, and a stale `qa-targets.json` must not break them |
+| Smoke counts HTTP responses ≥ 400 as failed requests | Playwright's `requestfailed` fires only for network errors, not for a 404 |
+| Reporter: "Expected an image W by H" maps to DIFF, noted "height differs as well" when the height check also failed | Playwright rejects images of different sizes without a pixel count, so the message has no ratio. It is still a visual difference. SIZE remains for a height-check failure whose pixels pass |
+| Reporter: local time in titles, totals listed PASS first, duplicate runtime annotations removed | Matches the `docs/visual-qa.md` §6 example; Playwright reports runtime annotations on both the test and the result |
+| `inspect`: the inventory scans `body` too, lists `header`/`footer` outside `main` as sections, and hides the Astro dev toolbar in screenshots | Found in V12: the page background and the footer were missing from the inventory |
+| Self-test: `QA_CACHE=qa/.cache/selftest/cache`, references in `qa/.cache/selftest/reference` | With `QA_CACHE=qa/.cache/selftest` (§8), `<cache>/reference` is both the reference folder and the normalised folder that `setup.ts` recreates, so the references were deleted |
+| Self-test fixture: stronger colour changes in the variant (card and footer colours, card gap) | With `pixelThreshold 0.2` (YIQ), the original subtle colour changes were below the per-pixel threshold and passed. The self-test must prove that real differences are caught |
+| Self-test: the hero expectation applies at desktop only | The variant changes the h1 only from 1024px; the mobile hero is identical by design |
+
+### Corrections to provided files
+
+| File | Correction |
+|---|---|
+| `.claude/skills/build-page/SKILL.md` | Foundation step 1 now covers designs that use only system fonts (no files, no Fonts API) |
+| `.claude/skills/visual-qa/SKILL.md` | The correction loop explains that PASS rows carry no ratio and that calibration mode gives exact numbers |
+
+### Environment
+
+- Astro 7.5.1 needs Node ≥ 22.23.4. The build machine's default Node was 22.17, so Node 24.24.0 was installed per user in `~/.local/node-24`.
+- Astro 7 also moves `astro preview` into the background when an agent runs it, not only `astro dev`. QA is unaffected because it serves `dist/` with `qa/serve.mjs`.
+- `npm audit`: 4 moderate findings in `css-what` through `svgo` through `astro` (upstream, build time only).
+- npm 11 install-script gating: the optional `fsevents` script is not approved; nothing depends on it.

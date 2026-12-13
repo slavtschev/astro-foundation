@@ -6,3 +6,5 @@ qa/baselines
 design
 package-lock.json
 *.md
+qa/fixtures
+.claude

@@ -7,7 +7,10 @@ export function devPages(): AstroIntegration {
     hooks: {
       'astro:config:setup': ({ command, injectRoute }) => {
         if (command !== 'dev') return;
-        injectRoute({ pattern: '/dev/tokens', entrypoint: new URL('./tokens.astro', import.meta.url) });
+        injectRoute({
+          pattern: '/dev/tokens',
+          entrypoint: new URL('./tokens.astro', import.meta.url),
+        });
       },
     },
   };

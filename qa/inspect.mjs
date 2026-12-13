@@ -35,14 +35,20 @@ const die = (/** @type {string} */ message) => {
   process.exit(1);
 };
 
-if ([opt.url, opt.source, opt.file].filter(Boolean).length !== 1) die('give exactly one of --url, --source or --file.');
-if (!opt.selector && !opt.inventory && !opt.screenshot) die('give a mode: --selector, --inventory or --screenshot.');
+if ([opt.url, opt.source, opt.file].filter(Boolean).length !== 1)
+  die('give exactly one of --url, --source or --file.');
+if (!opt.selector && !opt.inventory && !opt.screenshot)
+  die('give a mode: --selector, --inventory or --screenshot.');
 
 const targets = loadTargets();
 const viewports = targets?.viewports ?? DEFAULT_VIEWPORTS;
 let viewport;
 if (opt['viewport-width']) {
-  viewport = { id: 'custom', width: Number(opt['viewport-width']), height: Number(opt['viewport-height'] ?? 900) };
+  viewport = {
+    id: 'custom',
+    width: Number(opt['viewport-width']),
+    height: Number(opt['viewport-height'] ?? 900),
+  };
 } else {
   const id = opt.viewport ?? ('desktop' in viewports ? 'desktop' : Object.keys(viewports)[0]);
   if (!viewports[id]) die(`unknown viewport "${id}". Known: ${Object.keys(viewports).join(', ')}.`);
@@ -83,21 +89,56 @@ async function targetUrl() {
       }
     } catch {}
   }
-  if (existsSync(resolve(paths.dist, 'index.html'))) return new URL(url, `${await serve(paths.dist)}/`).href;
+  if (existsSync(resolve(paths.dist, 'index.html')))
+    return new URL(url, `${await serve(paths.dist)}/`).href;
   return die('no running dev server and no build. Run `npm run dev` or `npx astro build` first.');
 }
 
 const STYLE_PROPS = [
-  'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing', 'text-transform',
-  'color', 'background-color', 'opacity',
-  'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
-  'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
-  'gap', 'row-gap', 'column-gap',
-  'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
-  'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
-  'border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'border-bottom-left-radius',
-  'box-shadow', 'display', 'grid-template-columns', 'flex-direction', 'justify-content', 'align-items',
-  'width', 'height', 'max-width', 'object-fit', 'position',
+  'font-family',
+  'font-size',
+  'font-weight',
+  'font-style',
+  'line-height',
+  'letter-spacing',
+  'text-transform',
+  'color',
+  'background-color',
+  'opacity',
+  'margin-top',
+  'margin-right',
+  'margin-bottom',
+  'margin-left',
+  'padding-top',
+  'padding-right',
+  'padding-bottom',
+  'padding-left',
+  'gap',
+  'row-gap',
+  'column-gap',
+  'border-top-width',
+  'border-right-width',
+  'border-bottom-width',
+  'border-left-width',
+  'border-top-color',
+  'border-right-color',
+  'border-bottom-color',
+  'border-left-color',
+  'border-top-left-radius',
+  'border-top-right-radius',
+  'border-bottom-right-radius',
+  'border-bottom-left-radius',
+  'box-shadow',
+  'display',
+  'grid-template-columns',
+  'flex-direction',
+  'justify-content',
+  'align-items',
+  'width',
+  'height',
+  'max-width',
+  'object-fit',
+  'position',
 ];
 
 const url = await targetUrl();
@@ -111,7 +152,8 @@ try {
   });
   const page = await context.newPage();
   const response = await page.goto(url);
-  if (response && response.status() >= 400) console.error(`qa:inspect: warning, ${url} returned HTTP ${response.status()}`);
+  if (response && response.status() >= 400)
+    console.error(`qa:inspect: warning, ${url} returned HTTP ${response.status()}`);
   await stabilize(page, { hide: ['astro-dev-toolbar'] }); // the dev server's toolbar is not part of the page
 
   // Shared in-page helper: a short, stable CSS path for an element.
@@ -143,7 +185,9 @@ try {
     } else {
       await page.screenshot({ path: file, fullPage: true, animations: 'disabled' });
     }
-    console.log(JSON.stringify({ url, viewport: vpOut, screenshot: relative(process.cwd(), file) }, null, 2));
+    console.log(
+      JSON.stringify({ url, viewport: vpOut, screenshot: relative(process.cwd(), file) }, null, 2),
+    );
   } else if (opt.selector) {
     const result = await page.evaluate(
       ({ selector, all, props }) => {
@@ -158,7 +202,12 @@ try {
               index,
               tag: el.tagName.toLowerCase(),
               text: (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 80),
-              box: { x: round(r.left + scrollX), y: round(r.top + scrollY), width: round(r.width), height: round(r.height) },
+              box: {
+                x: round(r.left + scrollX),
+                y: round(r.top + scrollY),
+                width: round(r.width),
+                height: round(r.height),
+              },
               styles: Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)])),
             };
           }),
@@ -166,15 +215,19 @@ try {
       },
       { selector: opt.selector, all: opt.all, props: STYLE_PROPS },
     );
-    console.log(JSON.stringify({ url, viewport: vpOut, selector: opt.selector, ...result }, null, 2));
+    console.log(
+      JSON.stringify({ url, viewport: vpOut, selector: opt.selector, ...result }, null, 2),
+    );
   } else {
     const inventory = await page.evaluate(() => {
       /** @type {(el: Element) => string} */
       // @ts-ignore injected above
       const path = window.__qaPath;
       /** @type {(map: Map<string, number>) => { value: string, count: number }[]} */
-      const counted = (map) => [...map].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, count }));
-      const bump = (/** @type {Map<string, number>} */ map, /** @type {string} */ key) => map.set(key, (map.get(key) ?? 0) + 1);
+      const counted = (map) =>
+        [...map].sort((a, b) => b[1] - a[1]).map(([value, count]) => ({ value, count }));
+      const bump = (/** @type {Map<string, number>} */ map, /** @type {string} */ key) =>
+        map.set(key, (map.get(key) ?? 0) + 1);
       const visible = (/** @type {Element} */ el) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
@@ -198,19 +251,30 @@ try {
           .trim();
         if (ownText) {
           const style = {
-            fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle,
-            lineHeight: cs.lineHeight, letterSpacing: cs.letterSpacing, textTransform: cs.textTransform, color: cs.color,
+            fontFamily: cs.fontFamily,
+            fontSize: cs.fontSize,
+            fontWeight: cs.fontWeight,
+            fontStyle: cs.fontStyle,
+            lineHeight: cs.lineHeight,
+            letterSpacing: cs.letterSpacing,
+            textTransform: cs.textTransform,
+            color: cs.color,
           };
           const key = JSON.stringify(style);
           const entry = textStyles.get(key) ?? { style, count: 0, examples: [] };
           entry.count += 1;
-          if (entry.examples.length < 3) entry.examples.push({ text: ownText.slice(0, 60), selector: path(el) });
+          if (entry.examples.length < 3)
+            entry.examples.push({ text: ownText.slice(0, 60), selector: path(el) });
           textStyles.set(key, entry);
           bump(textColors, cs.color);
         }
-        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') bump(backgrounds, cs.backgroundColor);
+        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')
+          bump(backgrounds, cs.backgroundColor);
         for (const side of ['top', 'right', 'bottom', 'left']) {
-          if (parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0 && cs.getPropertyValue(`border-${side}-style`) !== 'none') {
+          if (
+            parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0 &&
+            cs.getPropertyValue(`border-${side}-style`) !== 'none'
+          ) {
             bump(borders, cs.getPropertyValue(`border-${side}-color`));
           }
         }
@@ -233,11 +297,19 @@ try {
         .flatMap((el) => (el.tagName === 'MAIN' ? [...el.children] : [el]))
         .map((el) => ({ el, r: el.getBoundingClientRect() }))
         .filter(({ r }) => r.height > 40)
-        .map(({ el, r }) => ({ selector: path(el), y: Math.round(r.top + scrollY), height: Math.round(r.height) }));
+        .map(({ el, r }) => ({
+          selector: path(el),
+          y: Math.round(r.top + scrollY),
+          height: Math.round(r.height),
+        }));
 
       return {
         textStyles: [...textStyles.values()].sort((a, b) => b.count - a.count),
-        colors: { text: counted(textColors), background: counted(backgrounds), border: counted(borders) },
+        colors: {
+          text: counted(textColors),
+          background: counted(backgrounds),
+          border: counted(borders),
+        },
         radii: counted(radii),
         shadows: counted(shadows),
         images,

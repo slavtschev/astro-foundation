@@ -26,11 +26,18 @@ const stampOf = (d: Date) =>
   `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 // Playwright error messages carry ANSI colour codes.
 const plain = (s: string) => s.replace(/\u001b\[[0-9;]*m/g, '');
-const pct = (r: number | null) => (r === null ? '—' : `${(r * 100).toFixed(r < 0.001 && r > 0 ? 3 : 1)}%`);
+const pct = (r: number | null) =>
+  r === null ? '—' : `${(r * 100).toFixed(r < 0.001 && r > 0 ? 3 : 1)}%`;
 // First meaningful line of an error, without Playwright's "Error: " prefix.
 const firstLine = (err: string, prefer?: RegExp) => {
-  const lines = err.split('\n').map((l) => l.trim()).filter(Boolean);
-  return ((prefer && lines.find((l) => prefer.test(l))) ?? lines[0] ?? '').replace(/^Error:\s*/, '');
+  const lines = err
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  return ((prefer && lines.find((l) => prefer.test(l))) ?? lines[0] ?? '').replace(
+    /^Error:\s*/,
+    '',
+  );
 };
 const signed = (n: number | null) => (n === null ? '—' : `${n > 0 ? '+' : ''}${n}px`);
 
@@ -50,7 +57,8 @@ export default class QaReporter implements Reporter {
     const images: Entry['images'] = {};
     for (const a of result.attachments) {
       const m = a.name.match(/-(expected|actual|diff)\.png$/);
-      if (m && a.path) images[m[1] as keyof Entry['images']] = relative(paths.results, a.path).replace(/\\/g, '/');
+      if (m && a.path)
+        images[m[1] as keyof Entry['images']] = relative(paths.results, a.path).replace(/\\/g, '/');
     }
     this.entries.push({
       title: test.title,
@@ -60,7 +68,8 @@ export default class QaReporter implements Reporter {
       errors: result.errors.map((e) => plain(e.message ?? String(e.value ?? ''))),
       // Runtime annotations appear on both the test and the result; keep one of each.
       annotations: [...test.annotations, ...result.annotations].filter(
-        (a, i, all) => all.findIndex((b) => b.type === a.type && b.description === a.description) === i,
+        (a, i, all) =>
+          all.findIndex((b) => b.type === a.type && b.description === a.description) === i,
       ),
       images,
     });
@@ -69,9 +78,11 @@ export default class QaReporter implements Reporter {
   onEnd(_result: FullResult) {
     mkdirSync(paths.results, { recursive: true });
     const kinds = new Set(this.entries.map((e) => e.kind));
-    if (kinds.has('fidelity')) this.writeFidelity(this.entries.filter((e) => e.kind === 'fidelity'));
+    if (kinds.has('fidelity'))
+      this.writeFidelity(this.entries.filter((e) => e.kind === 'fidelity'));
     if (kinds.has('smoke')) this.writeSmoke(this.entries.filter((e) => e.kind === 'smoke'));
-    if (kinds.has('regression')) this.writeRegression(this.entries.filter((e) => e.kind === 'regression'));
+    if (kinds.has('regression'))
+      this.writeRegression(this.entries.filter((e) => e.kind === 'regression'));
   }
 
   private writeFidelity(entries: Entry[]) {
@@ -91,11 +102,16 @@ export default class QaReporter implements Reporter {
         const text = e.errors.join('\n');
         const pixels = text.match(/(\d+) pixels \(ratio/);
         const clipArea = compare.clip ? compare.clip.width * compare.clip.height : 0;
-        const diffPixels = pixels ? Number(pixels[1]) : e.status === 'passed' && calibrating ? 0 : null;
+        const diffPixels = pixels
+          ? Number(pixels[1])
+          : e.status === 'passed' && calibrating
+            ? 0
+            : null;
         const diffRatio = diffPixels !== null && clipArea ? diffPixels / clipArea : null;
         let status: Status;
         let message: string | undefined;
-        if (e.annotations.some((a) => a.type === 'qa:status' && a.description === 'NO-REF')) status = 'NO-REF';
+        if (e.annotations.some((a) => a.type === 'qa:status' && a.description === 'NO-REF'))
+          status = 'NO-REF';
         else if (e.status === 'passed') status = 'PASS';
         else if (/section not found/.test(text)) status = 'MISSING';
         else if (pixels || /Expected an image/.test(text)) status = 'DIFF';
@@ -141,7 +157,9 @@ export default class QaReporter implements Reporter {
 
     let commit: string | null = null;
     try {
-      commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+      commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+        .toString()
+        .trim();
     } catch {}
 
     const now = new Date();
@@ -206,7 +224,9 @@ export default class QaReporter implements Reporter {
   private writeSmoke(entries: Entry[]) {
     const failed = entries.filter((e) => e.status !== 'passed' && e.status !== 'skipped');
     const notes = entries.flatMap((e) =>
-      e.annotations.filter((a) => a.type === 'qa:a11y').map((a) => `- ${e.title.replace(/^smoke/, '')}: ${a.description}`),
+      e.annotations
+        .filter((a) => a.type === 'qa:a11y')
+        .map((a) => `- ${e.title.replace(/^smoke/, '')}: ${a.description}`),
     );
     const md = [
       `# Smoke — ${stampOf(new Date())}`,
@@ -229,10 +249,11 @@ export default class QaReporter implements Reporter {
   private writeRegression(entries: Entry[]) {
     const rows = entries.map((e) => {
       const viewport = e.project.replace(/^regression-/, '');
-      const status = e.status === 'passed' ? 'PASS' : e.status === 'skipped' ? 'SKIPPED' : 'CHANGED';
+      const status =
+        e.status === 'passed' ? 'PASS' : e.status === 'skipped' ? 'SKIPPED' : 'CHANGED';
       const reason =
         e.status === 'skipped'
-          ? e.annotations.find((a) => a.type === 'skip')?.description ?? ''
+          ? (e.annotations.find((a) => a.type === 'skip')?.description ?? '')
           : firstLine(e.errors.join('\n'), /pixels \(ratio|Expected an image/);
       const imgs = (['diff', 'actual', 'expected'] as const)
         .filter((k) => e.images[k])

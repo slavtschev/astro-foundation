@@ -6,7 +6,8 @@ import { paths, routesFromDist } from './config.mjs';
 import { stabilize } from './stabilize.mjs';
 
 const BASELINES = 'qa/baselines';
-const hasBaselines = existsSync(BASELINES) && readdirSync(BASELINES).some((f) => f.endsWith('.png'));
+const hasBaselines =
+  existsSync(BASELINES) && readdirSync(BASELINES).some((f) => f.endsWith('.png'));
 const approving = process.env.QA_MODE === 'approve';
 
 /** `/` → index, `/a/b/` → a--b */

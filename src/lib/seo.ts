@@ -34,9 +34,7 @@ export interface ResolvedSeo {
  */
 export function isIndexable(site: SiteConfig): boolean {
   return (
-    site.indexable &&
-    import.meta.env.PROD &&
-    (CONTEXT === undefined || CONTEXT === 'production')
+    site.indexable && import.meta.env.PROD && (CONTEXT === undefined || CONTEXT === 'production')
   );
 }
 

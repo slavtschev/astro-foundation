@@ -39,9 +39,13 @@ const ratio =
     : undefined);
 const width = largest;
 const height = ratio ? Math.round(largest / ratio) : undefined;
-const src = (aspectRatio
-  ? urlFor(image).width(largest).height(Math.round(largest / aspectRatio)).fit('crop')
-  : urlFor(image).width(largest)
+const src = (
+  aspectRatio
+    ? urlFor(image)
+        .width(largest)
+        .height(Math.round(largest / aspectRatio))
+        .fit('crop')
+    : urlFor(image).width(largest)
 ).url();
 ---
 

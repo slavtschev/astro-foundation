@@ -21,7 +21,9 @@ const { lang = site.lang, ...seo } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <SEO {...seo} />
-    {site.fonts.map((font) => <Font cssVariable={font.cssVariable} preload={font.preload} />)}
+    {site.fonts.map((font) => (
+      <Font cssVariable={font.cssVariable} preload={font.preload} />
+    ))}
     {site.icons.svg && <link rel="icon" href={site.icons.svg} type="image/svg+xml" />}
     {site.icons.ico && <link rel="icon" href={site.icons.ico} sizes="32x32" />}
     {site.icons.appleTouch && <link rel="apple-touch-icon" href={site.icons.appleTouch} />}
@@ -30,7 +32,9 @@ const { lang = site.lang, ...seo } = Astro.props;
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link visually-hidden" href="#main">{site.labels.skipLink}</a>
+    <a class="skip-link visually-hidden" href="#main">
+      {site.labels.skipLink}
+    </a>
     <slot />
   </body>
 </html>

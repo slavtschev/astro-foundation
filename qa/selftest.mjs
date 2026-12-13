@@ -36,7 +36,11 @@ const expectThat = (/** @type {string} */ name, /** @type {boolean} */ pass, det
 
 // 1. References from the fixture design.
 const refs = run('qa:references on the fixture design', ['qa/references.mjs']);
-expectThat('references captured and boxes written', refs.status === 0, refs.status === 0 ? '' : refs.output.trim());
+expectThat(
+  'references captured and boxes written',
+  refs.status === 0,
+  refs.status === 0 ? '' : refs.output.trim(),
+);
 if (refs.status !== 0) finish();
 
 /** @param {string} name */
@@ -51,7 +55,12 @@ function fidelity(name) {
     expectThat(`${name}: summary.json written`, false, r.output.split('\n').slice(-30).join('\n'));
     return null;
   }
-  return { status: r.status, output: r.output, summary: JSON.parse(readFileSync(file, 'utf8')), results };
+  return {
+    status: r.status,
+    output: r.output,
+    summary: JSON.parse(readFileSync(file, 'utf8')),
+    results,
+  };
 }
 
 const find = (/** @type {any} */ s, /** @type {string} */ test, /** @type {string} */ viewport) =>
@@ -61,19 +70,44 @@ const find = (/** @type {any} */ s, /** @type {string} */ test, /** @type {strin
 const same = fidelity('build');
 if (same) {
   const { comparisons, checks } = same.summary;
-  expectThat('build: 8 comparisons (page + 3 sections × 2 viewports)', comparisons.length === 8, `got ${comparisons.length}`);
-  for (const c of comparisons) expectThat(`build: ${c.test} ${c.viewport} PASS`, c.status === 'PASS', c.status + (c.message ? ` ${c.message}` : ''));
-  expectThat('build: style checks pass', checks.length > 0 && checks.every((/** @type {any} */ c) => c.pass), JSON.stringify(checks));
-  expectThat('build: Playwright exit code 0', same.status === 0, same.status !== 0 ? same.output.split('\n').slice(-20).join('\n') : '');
+  expectThat(
+    'build: 8 comparisons (page + 3 sections × 2 viewports)',
+    comparisons.length === 8,
+    `got ${comparisons.length}`,
+  );
+  for (const c of comparisons)
+    expectThat(
+      `build: ${c.test} ${c.viewport} PASS`,
+      c.status === 'PASS',
+      c.status + (c.message ? ` ${c.message}` : ''),
+    );
+  expectThat(
+    'build: style checks pass',
+    checks.length > 0 && checks.every((/** @type {any} */ c) => c.pass),
+    JSON.stringify(checks),
+  );
+  expectThat(
+    'build: Playwright exit code 0',
+    same.status === 0,
+    same.status !== 0 ? same.output.split('\n').slice(-20).join('\n') : '',
+  );
 }
 
 // 3. Variant: h1 64px on desktop, card gap 48px, different footer colour.
 const variant = fidelity('build-variant');
 if (variant) {
   const s = variant.summary;
-  const caught = (/** @type {string} */ test, /** @type {string} */ vp, statuses = ['DIFF', 'SIZE']) => {
+  const caught = (
+    /** @type {string} */ test,
+    /** @type {string} */ vp,
+    statuses = ['DIFF', 'SIZE'],
+  ) => {
     const c = find(s, test, vp);
-    expectThat(`variant: ${test} ${vp} is ${statuses.join(' or ')}`, Boolean(c && statuses.includes(c.status)), c ? c.status : 'missing');
+    expectThat(
+      `variant: ${test} ${vp} is ${statuses.join(' or ')}`,
+      Boolean(c && statuses.includes(c.status)),
+      c ? c.status : 'missing',
+    );
   };
   caught('home/hero', 'desktop'); // the h1 change is desktop-only
   for (const vp of ['mobile', 'desktop']) {
@@ -81,14 +115,29 @@ if (variant) {
     caught('home/footer', vp);
     caught('home/page', vp, ['DIFF']);
   }
-  const h1 = s.checks.find((/** @type {any} */ c) => c.property === 'font-size' && c.viewport === 'desktop');
-  expectThat('variant: home/checks fails on h1 font-size', Boolean(h1 && !h1.pass), h1 ? `actual ${h1.actual}` : 'no check');
-  expectThat('variant: Playwright exit code is non-zero', variant.status !== 0, `exit ${variant.status}`);
+  const h1 = s.checks.find(
+    (/** @type {any} */ c) => c.property === 'font-size' && c.viewport === 'desktop',
+  );
+  expectThat(
+    'variant: home/checks fails on h1 font-size',
+    Boolean(h1 && !h1.pass),
+    h1 ? `actual ${h1.actual}` : 'no check',
+  );
+  expectThat(
+    'variant: Playwright exit code is non-zero',
+    variant.status !== 0,
+    `exit ${variant.status}`,
+  );
   const withImages = s.comparisons.filter((/** @type {any} */ c) => c.status === 'DIFF');
   const linksOk = withImages.every((/** @type {any} */ c) =>
-    ['diff', 'actual', 'expected'].every((k) => c.images[k] && existsSync(resolve(variant.results, c.images[k]))),
+    ['diff', 'actual', 'expected'].every(
+      (k) => c.images[k] && existsSync(resolve(variant.results, c.images[k])),
+    ),
   );
-  expectThat('variant: DIFF image links resolve from the results folder', withImages.length > 0 && linksOk);
+  expectThat(
+    'variant: DIFF image links resolve from the results folder',
+    withImages.length > 0 && linksOk,
+  );
 }
 
 finish();
@@ -96,9 +145,13 @@ finish();
 function finish() {
   console.log('\nQA self-test');
   for (const e of expectations) {
-    console.log(`  ${e.pass ? 'PASS' : 'FAIL'}  ${e.name}${!e.pass && e.detail ? `\n        ${e.detail.replace(/\n/g, '\n        ')}` : ''}`);
+    console.log(
+      `  ${e.pass ? 'PASS' : 'FAIL'}  ${e.name}${!e.pass && e.detail ? `\n        ${e.detail.replace(/\n/g, '\n        ')}` : ''}`,
+    );
   }
   const failed = expectations.filter((e) => !e.pass).length;
-  console.log(`\n${expectations.length - failed} of ${expectations.length} expectations passed. Results: ${ROOT}/`);
+  console.log(
+    `\n${expectations.length - failed} of ${expectations.length} expectations passed. Results: ${ROOT}/`,
+  );
   process.exit(failed ? 1 : 0);
 }

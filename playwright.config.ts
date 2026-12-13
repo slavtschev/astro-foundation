@@ -1,6 +1,12 @@
 // Playwright configuration for the QA system (framework-owned). Run it through `npm run qa*`.
 import { defineConfig, type Project } from '@playwright/test';
-import { DEFAULT_TOLERANCE, DEFAULT_VIEWPORTS, calibrating, loadTargets, paths } from './qa/config.mjs';
+import {
+  DEFAULT_TOLERANCE,
+  DEFAULT_VIEWPORTS,
+  calibrating,
+  loadTargets,
+  paths,
+} from './qa/config.mjs';
 
 const targets = loadTargets();
 const viewports = targets?.viewports ?? DEFAULT_VIEWPORTS;
@@ -63,6 +69,10 @@ export default defineConfig({
   },
   projects: [
     ...perViewport,
-    { name: 'smoke', testMatch: /smoke\.spec\.ts/, use: { viewport: { width: 1440, height: 900 } } },
+    {
+      name: 'smoke',
+      testMatch: /smoke\.spec\.ts/,
+      use: { viewport: { width: 1440, height: 900 } },
+    },
   ],
 });
