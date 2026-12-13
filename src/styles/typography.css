@@ -1,0 +1,12 @@
+/* Text styles (project-owned): one .text-{style} class per HANDOFF §3.3 row, built only from tokens.
+   Element choice (h1–h6, p) follows meaning; these classes set appearance. */
+@layer typography {
+  /* .text-h1 {
+    font-family: var(--text-h1-family, var(--font-display));
+    font-size: var(--text-h1-size);
+    line-height: var(--text-h1-leading);
+    letter-spacing: var(--text-h1-tracking, normal);
+    font-weight: var(--text-h1-weight, 400);
+    text-transform: var(--text-h1-transform, none);
+  } TODO(project): one class per HANDOFF §3.3 style */
+}

@@ -1,0 +1,10 @@
+/* Astro Foundation — global CSS entry (framework-owned). Imported once by BaseLayout.
+   The layer order is declared first, so each file's @layer block lands in its slot.
+   Component <style> blocks are unlayered and win over every layer. */
+@layer reset, tokens, base, typography, layout, utilities;
+
+@import './reset.css';
+@import './tokens.css';
+@import './base.css';
+@import './typography.css';
+@import './utilities.css';

@@ -1,0 +1,40 @@
+/* Design tokens (project-owned values, framework-owned structure).
+   - The only place for raw design values. Everything else uses var(--…). `npm run check` enforces it.
+   - Source: design/HANDOFF.md §3–§4. Naming grammar and units: docs/design-tokens.md.
+   - A value that differs between design viewports is fluid: `npm run fluid -- <mobile-px> <desktop-px>`.
+     Paste the output together with its comment.
+   - Font roles map onto Fonts API variables (--ff-*), which Astro defines from src/fonts.config.ts.
+     Never define --ff-* here. */
+@layer tokens {
+  :root {
+    /* Contract tokens: base.css and utilities.css depend on these ten. */
+    --color-bg: #ffffff; /* TODO(project) */
+    --color-text: #111111; /* TODO(project) */
+    --color-focus: #1a56db; /* TODO(project) */
+    --font-body: system-ui, sans-serif; /* TODO(project) */
+    --text-body-size: 1rem; /* TODO(project) */
+    --text-body-leading: 1.5; /* TODO(project) */
+    --container-max: 75rem; /* TODO(project) */
+    --page-margin: 1.25rem; /* TODO(project) */
+    --grid-columns: 12; /* TODO(project) */
+    --grid-gutter: 1.5rem; /* TODO(project) */
+
+    /* Colour roles and palette: --color-{role}, --palette-{name}-{step} */
+
+    /* Font roles: --font-{role}: var(--ff-{family-slug}); */
+
+    /* Text styles: --text-{style}-{size|leading|tracking|weight|family|transform} */
+
+    /* Spacing: --space-{step}, --space-{role} */
+
+    /* Layout: --container-{name} */
+
+    /* Breakpoints: --bp-{name}. Media and container queries must use these exact values. */
+
+    /* Shape and effects: --radius-*, --border-*, --shadow-*, --opacity-*, --blur-* */
+
+    /* Motion: --duration-{name}, --ease-{name} */
+
+    /* Layers: --z-{name} */
+  }
+}

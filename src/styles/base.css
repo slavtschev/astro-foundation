@@ -1,0 +1,19 @@
+/* Element defaults (framework-owned). Only contract tokens, or optional tokens with fallbacks. */
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body-size);
+    line-height: var(--text-body-leading);
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset, 2px);
+  }
+
+  [id] {
+    scroll-margin-top: var(--scroll-offset, 0px);
+  }
+}

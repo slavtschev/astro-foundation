@@ -1,8 +1,7 @@
 import { defineConfig, envField } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-
-// Phase 1 stubs; replaced by imports from src/ in later phases.
-const site = { url: 'https://example.com', sitemapExclude: ['/404/'] };
+import { site } from './src/site.config';
+import { fonts } from './src/fonts.config';
 
 export default defineConfig({
   site: site.url,
@@ -11,6 +10,7 @@ export default defineConfig({
   // Normal HTML whitespace. Astro 7's default 'jsx' drops spaces between tags on separate lines.
   compressHTML: true,
   image: { layout: 'constrained' },
+  fonts,
   env: {
     schema: {
       // Set by Netlify at build time: production | deploy-preview | branch-deploy | …
