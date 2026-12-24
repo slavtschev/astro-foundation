@@ -1,7 +1,8 @@
 // @ts-check
 // Astro Foundation — static audit of dist/ (framework-owned). No browser.
 // node scripts/check-dist.mjs [--strict]
-// Errors exit 1. With --strict, leftover TODO( markers are errors instead of warnings.
+// Errors exit 1. With --strict, leftover TODO( markers and unconfirmed content are errors
+// instead of warnings.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { resolveFile } from '../qa/serve.mjs';
@@ -91,6 +92,8 @@ const routeOf = (/** @type {string} */ f) =>
 const titles = new Map();
 /** @type {Map<string, number>} */
 const jsPerPage = new Map();
+/** @type {string[]} */
+const unconfirmedPages = [];
 
 for (const file of pages) {
   const html = readFileSync(file, 'utf8');
@@ -124,6 +127,7 @@ for (const file of pages) {
     }
   }
   if (/lorem ipsum/i.test(html)) report('error', name, 'contains "lorem ipsum"');
+  if (all.some((t) => 'data-unconfirmed' in t.attrs)) unconfirmedPages.push(name);
 
   // JS per page: external scripts and module preloads.
   const js = all
@@ -211,6 +215,15 @@ for (const file of pages) {
 
 for (const [title, where] of titles) {
   if (where.length > 1) report('error', where.join(', '), `duplicate <title> "${title}"`);
+}
+
+// Unconfirmed content (EDIT-4). It must never reach a public page.
+if (unconfirmedPages.length) {
+  report(
+    STRICT || indexable ? 'error' : 'warn',
+    unconfirmedPages.join(', '),
+    `${unconfirmedPages.length} page(s) with unconfirmed content`,
+  );
 }
 
 // 4. localhost anywhere in text output.

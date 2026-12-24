@@ -9,6 +9,7 @@ export interface SiteConfig {
   titleTemplate: string; // e.g. '%s · Studio Name'
   description: string;
   indexable: boolean; // false until launch (/pre-deploy launch)
+  launchedOn?: string | null; // YYYY-MM-DD, set once the live domain was checked
   ogImage?: string; // public/ path, 1200×630
   ogImageAlt?: string;
   twitterSite?: string;

@@ -9,6 +9,7 @@ export const site = {
   titleTemplate: '%s · TODO(project)',
   description: 'TODO(content)',
   indexable: false,
+  launchedOn: null,
   icons: { svg: '/favicon.svg' },
   fonts: [],
   labels: { skipLink: 'Skip to content' },
