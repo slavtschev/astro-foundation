@@ -2,7 +2,7 @@
 
 ## About this template
 
-A reusable engineering foundation for websites designed in Claude and built with Claude Code, on Astro 7, TypeScript and plain CSS, deployed on Netlify, with optional Sanity. It standardises setup, implementation conventions, visual QA and deployment checks. It contains **no visual design**: every site keeps its own identity, layout, typography and interactions.
+A reusable engineering foundation for websites designed in Claude and built with Claude Code, on Astro 7, TypeScript and plain CSS, deployed on Netlify, with optional Sanity. This is version 1.1.0. It standardises setup, implementation conventions, visual QA and deployment checks. It contains **no visual design**: every site keeps its own identity, layout, typography and interactions.
 
 > Reuse the engineering, not the design.
 
@@ -41,6 +41,9 @@ A reusable engineering foundation for websites designed in Claude and built with
 | `npm run fluid -- 40 72` | `clamp()` for a value that differs between design viewports |
 | `npm run qa` | Build and compare with the design → `qa/results/summary.md` |
 | `npm run qa:smoke` | Build and check every route for console errors, overflow, accessibility, images |
+| `npm run qa:speed` | Build and run Lighthouse on every route → `qa/results/speed.md` |
+| `npm run qa:demo` | Prove the editing rules on a small demo site |
+| `npm run check:studio` | Check the Studio's content model for help texts and limits |
 | `npm run qa:report` | Open the visual report |
 | `npm run qa:references` | Capture reference screenshots from an HTML design |
 | `npm run qa:inspect -- --url / --selector h1` | Measure elements, capture screenshots |
@@ -52,18 +55,21 @@ A reusable engineering foundation for websites designed in Claude and built with
 | Path | Purpose |
 |---|---|
 | `CLAUDE.md`, `PROJECT.md` | Rules for Claude Code, and this project's facts and decisions |
+| `EVIDENCE.md` | The rules that apply to this project, and their proof |
 | `.claude/skills/` | The five skills |
 | `design/` | Design inputs: handoff, QA targets, source, references, assets |
 | `src/styles/tokens.css` | The project's design tokens |
 | `src/components/sections/`, `ui/` | The project's components |
 | `src/layouts/`, `src/components/core/`, `src/lib/`, `src/scripts/` | Framework foundations: layout, SEO, helpers |
 | `qa/` | Playwright QA system, the QA log and baselines |
+| `extras/sanity/`, `studio/` | Optional Sanity module and Studio starter, and the project's own Studio |
 | `docs/` | Documentation |
 
 ## Documentation
 
 | Document | Topic |
 |---|---|
+| `docs/rules/` | What must be true about a finished site, and how to prove it |
 | `docs/architecture.md` | Structure, decisions, how the pieces fit |
 | `docs/design-handoff.md` | From approved design to handoff |
 | `docs/design-tokens.md` | Token grammar, units, fluid values |

@@ -36,28 +36,41 @@ A public dataset needs no token. Use `SANITY_API_READ_TOKEN` only for a private 
 
 ## 3. Studio
 
-- Create it in a `studio/` folder: `npm create sanity@latest -- --output-path studio` (the user logs in), or in a separate repository.
-- `studio/` has its own `package.json`. Netlify builds only the website.
-- Deploy the Studio with `npx sanity deploy` (the user). It's served on `*.sanity.studio`.
+`/new-project add studio` performs steps 1–3. They are also the manual procedure.
+
+1. Copy the starter: `extras/sanity/studio/` → `studio/`. From then on it's project-owned. Run `npm install` in it.
+2. Replace the example types with the project's content model (§4). Write titles and help texts in the editor's language. Update `CONFIRMABLE` in `src/structure.ts` and `singletons` in `sanity.config.ts`.
+3. Run `npm run check:studio` in the root. It fails on a field without a help text or a limit, and warns about parallel lists.
+4. The user puts `SANITY_STUDIO_PROJECT_ID` in `studio/.env`. It isn't a secret: it ends up in the Studio's public JavaScript, like every `SANITY_STUDIO_` variable.
+5. The user logs in (`npx sanity login`) and runs `npm run deploy` in `studio/`. The check runs first. The Studio is served on `*.sanity.studio`.
+
+- `studio/` has its own `package.json`. Netlify builds only the website, and the root type check and Prettier skip the folder.
+- Schema files import each other with the `.ts` ending, because Node.js runs them directly for the check.
 - CORS origins are needed only for browser-side requests. Build-time fetching needs none.
 
 ## 4. Content model
 
-Derive it from HANDOFF §11 and the §5 sections, not the other way round.
+Derive it from real content, before the design: collect the client's actual texts, prices and photos, and model those. The design is then drawn with the shortest and the longest entry (EDIT-3), and HANDOFF §11 maps the fields to sections.
 
 - One document type per repeated entity (project, post, team member), one singleton per global area (site settings, navigation, footer).
 - Model meaning, not appearance: `headline`, `intro`, `image`, never `bigTitle` or `leftColumn`.
 - Use the page builder pattern (an array of section objects) only when editors really compose pages. A fixed design usually needs fixed fields per page.
+- Every field has a help text and a limit (EDIT-2). The limit comes from the longest real entry, with some room.
+- Facts that belong together share a row: length and price, name and role. Two parallel lists slip out of step as soon as one entry is missed.
+- Every type that holds facts has a `confirmed` switch, off by default (EDIT-4).
 - Images: enable `hotspot` so the designed crops and focal points hold. Make `alt` a required field.
 - References for relationships, resolved in GROQ with `->`.
 
 ## 5. Fetching
 
+Every query for entries asks for `_id` and `confirmed`. Without `confirmed`, `publishable()` treats the entry as unconfirmed.
+
 ```ts
 // src/lib/sanity/queries.ts
 import { defineQuery } from 'groq';
+export type Project = { _id: string; confirmed?: boolean | null; slug: string; title: string; intro?: string };
 export const PROJECTS_QUERY = defineQuery(`*[_type == "project" && defined(slug.current)] | order(date desc){
-  title, "slug": slug.current, intro,
+  _id, confirmed, title, "slug": slug.current, intro,
   image{ ..., asset->{ _id, metadata { dimensions, lqip } } }
 }`);
 ```
@@ -65,9 +78,11 @@ export const PROJECTS_QUERY = defineQuery(`*[_type == "project" && defined(slug.
 ```astro
 ---
 import { fetchQuery } from '../lib/sanity/client';
-import { PROJECTS_QUERY } from '../lib/sanity/queries';
-const projects = await fetchQuery(PROJECTS_QUERY, {}, 'projects');
+import { PROJECTS_QUERY, type Project } from '../lib/sanity/queries';
+import { publishable, unconfirmed } from '../lib/content';
+const projects = publishable(await fetchQuery<Project[]>(PROJECTS_QUERY, {}, 'projects'), (p) => p.title);
 ---
+<ul>{projects.map((project) => <li {...unconfirmed(project)}>{project.title}</li>)}</ul>
 ```
 
 Dynamic routes: `getStaticPaths()` runs in its own scope, so import queries from `queries.ts` rather than defining constants in the page frontmatter.
@@ -76,14 +91,19 @@ Dynamic routes: `getStaticPaths()` runs in its own scope, so import queries from
 ---
 // src/pages/work/[slug].astro
 import { fetchQuery } from '../../lib/sanity/client';
-import { PROJECT_SLUGS_QUERY, PROJECT_QUERY } from '../../lib/sanity/queries';
+import { PROJECTS_QUERY, type Project } from '../../lib/sanity/queries';
+import { publishable } from '../../lib/content';
+import PageLayout from '../../layouts/PageLayout.astro';
 export async function getStaticPaths() {
-  const slugs = await fetchQuery<string[]>(PROJECT_SLUGS_QUERY, {}, 'project slugs');
-  return slugs.map((slug) => ({ params: { slug } }));
+  const projects = publishable(await fetchQuery<Project[]>(PROJECTS_QUERY, {}, 'projects'), (p) => p.title);
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
-const project = await fetchQuery(PROJECT_QUERY, { slug: Astro.params.slug }, 'project');
+const { project } = Astro.props;
 ---
+<PageLayout title={project.title} pageId={project._id}>…</PageLayout>
 ```
+
+`publishable()` belongs in `getStaticPaths()` as well as in the list. Otherwise an unconfirmed entry is missing from the list but still has a page.
 
 - `useCdn: false` and `perspective: 'published'` (set in `client.ts`): builds get fresh, published content.
 - A failed query fails the build with the query label in the error. That's intended: no half-empty deploys.

@@ -13,10 +13,16 @@
 
 1. While building a project, Claude Code fixes framework bugs generically and adds an entry to the project's `FRAMEWORK_FEEDBACK.md`: what, why, which files.
 2. From time to time, open the template repository in Claude Code and port the entries: *"Port the FRAMEWORK_FEEDBACK.md entries from <project> into the framework, generically. Bump the version and update CHANGELOG.md."*
-3. Run the framework checks: `npm run verify`, `npm run qa:selftest`, `npm run qa:smoke`.
+3. Run the framework checks: `npm run verify`, `npm run qa:selftest`, `npm run qa:smoke`, `npm run qa:demo`.
 4. Tag the new version.
 
+The last task of every project is to hand its best parts back: scripts and components, but also texts, help texts, checklists and guide pages. Remove client and project names first.
+
 Good candidates: a repeated manual step (→ a script or a skill step), a recurring QA false positive (→ stabilisation), a missing generic helper, an unclear skill instruction.
+
+### Adding a rule
+
+Follow `docs/rules/README.md` → "Writing a new rule". In short: only after a real project needed it, only if someone can prove it, and as a script when it must hold every time. Add it to its file with a new id, to the index if the file is new, and to `CHANGELOG.md`. Existing projects get it with `/new-project profile`.
 
 ## 3. Updating an existing project to a new framework version
 
@@ -39,6 +45,8 @@ git checkout v1.1.0 -- .claude/skills docs qa/run.mjs   # example
 
 Regression baselines (`npm run qa:regression`) show whether an update changed anything visible.
 
+**From v1.0.0 to v1.1.0:** a site that is already live sets `site.launchedOn` to its launch date before the first v1.1.0 build. The other steps are in `CHANGELOG.md` → 1.1.0.
+
 ## 4. Dependency updates
 
 | What | How | When |
@@ -46,10 +54,11 @@ Regression baselines (`npm run qa:regression`) show whether an update changed an
 | Astro and integrations | `npx @astrojs/upgrade`, then read the upgrade guide for major versions | Monthly, or when needed |
 | Other packages | `npm outdated`, then update within the major | Monthly |
 | Playwright browsers | `npm run qa:install` after updating `@playwright/test` | With every Playwright update |
+| Studio | `npm update` in `studio/`, then `npm run check` there | With the site, at least yearly |
 | TypeScript | Stay within the range supported by `@astrojs/check` | When `@astrojs/check` supports a new major |
 | Node.js | Change `.nvmrc` to the next LTS when Netlify supports it | Yearly |
 
-After any update: `npm run verify`, `npm run qa:selftest`, `npm run qa:regression`. Record the versions in `CHANGELOG.md`.
+After any update: `npm run verify`, `npm run qa:selftest`, `npm run qa:demo`, `npm run qa:regression`. Record the versions in `CHANGELOG.md`.
 
 A Playwright or browser update can shift rendering slightly. If the regression tests show only noise, re-approve the baselines with the designer's agreement.
 

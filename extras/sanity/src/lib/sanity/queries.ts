@@ -11,6 +11,8 @@ export const SITE_SETTINGS_QUERY = defineQuery(`*[_type == "siteSettings"][0]{
 
 /** One page by slug, with its image's dimensions for layout-stable rendering. */
 export const PAGE_BY_SLUG_QUERY = defineQuery(`*[_type == "page" && slug.current == $slug][0]{
+  _id,
+  confirmed,
   title,
   "slug": slug.current,
   intro,

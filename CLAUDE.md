@@ -22,6 +22,9 @@ This is a website built on Astro Foundation: Astro 7 (static), TypeScript, plain
 | `npm run verify` | check, build, then the `dist/` audit (SEO, links, markers) |
 | `npm run qa -- --grep "<page>/"` | Build, then compare with the design → `qa/results/summary.md` |
 | `npm run qa:smoke` | Build, then console, overflow, accessibility and image checks on every route |
+| `npm run qa:speed` | Build, then Lighthouse on every route → `qa/results/speed.md` |
+| `npm run qa:demo` | Prove the editing rules on a small demo site |
+| `npm run check:studio` | Help texts and limits in the Studio's content model (when `studio/` exists) |
 | `npm run qa:inspect -- …` | Measure elements, capture screenshots, list design styles |
 | `npm run qa:references` | Capture reference screenshots from an HTML design source |
 | `npm run qa:report` | Open the Playwright HTML report |
@@ -33,7 +36,7 @@ Skills: `/new-project`, `/design-handoff`, `/build-page`, `/visual-qa`, `/pre-de
 ## Structure and ownership
 
 - **Framework-owned**, kept generic: `.claude/`, `docs/`, `extras/`, `scripts/`, `qa/` (except `qa/baselines/` and `qa/QA_LOG.md`), `src/components/core/`, `src/dev/`, `src/layouts/BaseLayout.astro`, `src/lib/`, `src/scripts/`, `src/styles/{index,reset,base,utilities}.css`, `src/pages/robots.txt.ts`, `astro.config.ts`, `playwright.config.ts`, `netlify.toml`.
-- **Project-owned:** `PROJECT.md`, `design/`, `src/site.config.ts`, `src/fonts.config.ts`, `src/styles/tokens.css`, `src/styles/typography.css`, `src/components/{sections,ui}/`, `src/layouts/PageLayout.astro`, `src/pages/`, `src/assets/`, `public/`, `qa/baselines/`, `qa/QA_LOG.md`.
+- **Project-owned:** `PROJECT.md`, `EVIDENCE.md`, `old-addresses.txt`, `studio/`, `design/`, `src/site.config.ts`, `src/fonts.config.ts`, `src/styles/tokens.css`, `src/styles/typography.css`, `src/components/{sections,ui}/`, `src/layouts/PageLayout.astro`, `src/pages/`, `src/assets/`, `public/`, `qa/baselines/`, `qa/QA_LOG.md`.
 - Never put project-specific code in framework-owned files. Wrap, extend or add a project file instead.
 - If a framework file has a bug or a missing generic feature, fix it generically and add an entry to `FRAMEWORK_FEEDBACK.md`.
 
@@ -59,6 +62,9 @@ Skills: `/new-project`, `/design-handoff`, `/build-page`, `/visual-qa`, `/pre-de
 - Content images: `<Image>`/`<Picture>` from `astro:assets`, files in `src/assets/images/`. Use `public/` only for files that need fixed URLs (favicons, OG images, downloads, `_redirects`). The LCP image gets `priority`.
 - Fonts: local files in `src/assets/fonts/`, declared in `src/fonts.config.ts`. Never link font CDNs.
 - Every page passes `title` and `description` (and `image` when specified) to its layout. Add `noindex` pages to `site.sitemapExclude`. Indexing is controlled by `site.indexable`; only production builds are indexable.
+- Entries with facts (prices, times, names, legal text) go through `publishable()` from `src/lib/content.ts`. Queries include `confirmed` and `_id`.
+- Pages made from content pass a stable `pageId` to their layout, so a renamed page keeps its old address.
+- Rules live in `docs/rules/`, their proof in `EVIDENCE.md`. Never mark a rule proved without proof, and never accept an exception yourself.
 - Sanity, when enabled: GROQ queries live in `src/lib/sanity/queries.ts`. No tokens in client code.
 - Markers: `TODO(project)` (template placeholder), `TODO(spec)` (handoff gap), `TODO(content)` (missing copy or alt text). `/pre-deploy` fails while any remain.
 

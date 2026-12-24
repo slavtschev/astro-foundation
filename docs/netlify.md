@@ -27,6 +27,15 @@ Project-specific redirects go in `public/_redirects`, so `netlify.toml` stays fr
 /old-about   /about/   301
 ```
 
+### Generated redirects
+
+Every indexable build writes `dist/addresses.json`, the list of public addresses. A production build reads the list from the live site first, and adds a redirect to `dist/_redirects` for every page that is gone since: to the new address if the page was renamed (matched by `pageId`), to the nearest parent page if it was removed. Your own rules stay first, and Netlify uses the first match.
+
+- If the live list can't be read after launch, the build stops and the current site stays online. Try again.
+- After a Netlify rollback, changes made since the restored deploy are missing from the list. Add those redirects by hand in `public/_redirects`.
+- The file is public, so it shows old addresses. `noindex` pages are left out of it.
+- When this site replaces an old one, list the old addresses in `old-addresses.txt`, one path per line. `check-dist` tests that each one leads to a page. It reads `_redirects` only, not `netlify.toml`.
+
 ## 3. Deploy contexts and indexing
 
 | Context | When | Indexing |
@@ -55,6 +64,15 @@ Static sites rebuild when content changes:
 
 Both are done by the user in the respective dashboards. The hook URL is a secret: keep it out of the repository.
 
+**What a publish costs.** On the credit-based plans, each production deploy costs 15 credits, and the free plan has 300 a month. That is at most 20 publishes, and traffic uses credits too. Write the sum in `PROJECT.md` → Profile (EDIT-7). Check the current numbers first: <https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/>.
+
+**An alert for a failed deploy (EDIT-6).** A failed build leaves the old site online, so nobody notices. Set up one of these in Netlify under the project's deploy notifications, for the event "Deploy failed":
+
+- an email, on the Pro and Enterprise plans;
+- an HTTP POST request to an automation service the client already uses, which then sends the message.
+
+Prove it: break a build on purpose, and let the named person confirm that the alert arrived. Then repair the build.
+
 ## 7. On-demand rendering (only when needed)
 
 Use it only for a named need: personalised responses, form handling with your own server code, preview of draft content. Record the reason in `PROJECT.md`.
@@ -80,3 +98,5 @@ Check the current `@astrojs/netlify` docs for option names before enabling.
 | Type errors block the deploy | Run `npm run check` locally and fix them. Don't remove `astro check` from the build |
 | Form submissions missing | Form detection enabled? Redeployed since? Check the Spam list |
 | Site indexed too early | `site.indexable` must stay `false` until launch |
+| "Not confirmed yet, so the site can't launch" | Confirm the entries it lists. If the site is already live, set `site.launchedOn` to its launch date |
+| "Can't read …/addresses.json" | The live site didn't answer. Check it, then retry the deploy |

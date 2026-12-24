@@ -22,6 +22,7 @@ How an approved design becomes `design/HANDOFF.md` and `design/qa-targets.json`,
 | Reference images | Full-page PNG per page and viewport, at 1x (width = artboard width), named `{page-id}--{viewport-id}.png`. Not needed for HTML sources: `npm run qa:references` captures them. |
 | Assets | Original files (SVG for logos and icons; the largest available raster images), with licence information. |
 | Fonts | Webfont files (woff2) and their licence. For open fonts, the family name is enough. |
+| Content model | For content a client edits: every field with its limit, and the shortest and the longest real entry. Draw the design with both (`docs/rules/editing.md`, EDIT-3). |
 | Notes | Interactions, CMS needs, forms (fields, messages, where submissions go), SEO titles and descriptions. |
 
 ### Designing in Claude, for exact handoffs

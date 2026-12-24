@@ -2,7 +2,7 @@
 
 A repeatable way to compare the build with the approved design, find discrepancies, correct them and prove the result with numbers.
 
-Skill: `/visual-qa`. Commands: `npm run qa`, `qa:calibrate`, `qa:smoke`, `qa:regression`, `qa:approve`, `qa:references`, `qa:inspect`, `qa:report`, `qa:selftest`.
+Skill: `/visual-qa`. Commands: `npm run qa`, `qa:calibrate`, `qa:smoke`, `qa:regression`, `qa:approve`, `qa:references`, `qa:inspect`, `qa:report`, `qa:selftest`, `qa:speed`, `qa:demo`.
 
 ## 1. What it measures, and what it can't
 
@@ -53,6 +53,7 @@ The build is compared, not the dev server, because the production CSS (bundled a
 | `tolerance.maxDiffRatio` | Share of differing pixels allowed per comparison. Start at 0.02, then calibrate |
 | `tolerance.sizePx` | Allowed section height difference before the status becomes SIZE. Default 2 |
 | `tolerance.stylePx` | Allowed difference for px values in style checks. Default 1 |
+| `speed` | Optional. Lowest Lighthouse scores for `qa:speed`: `performance` (default 90), `accessibility`, `best-practices`, `seo` (default 100) |
 | `pages[].id`, `path` | Page id from HANDOFF §2 and its route |
 | `pages[].viewports` | Optional subset of viewport ids |
 | `pages[].sections[].id` | Section id. Must equal the `data-section` value in the build. `page` and `checks` are reserved |
@@ -73,6 +74,7 @@ The build is compared, not the dev server, because the production CSS (bundled a
 | Re-run without rebuilding (no code changed) | `npm run qa -- --no-build --grep "home/"` |
 | Exact ratios for calibration | `npm run qa:calibrate -- --grep "home/intro"` |
 | Responsive, accessibility and console sweep | `npm run qa:smoke` |
+| Speed test | `npm run qa:speed`, or one page: `npm run qa:speed -- --no-build /about/` |
 | Visual report | `npm run qa:report` |
 | Measure an element in the build | `npm run qa:inspect -- --url /about/ --viewport desktop --selector "h1"` |
 | Measure the same element in the design | `npm run qa:inspect -- --source about --viewport desktop --selector "h1"` |
@@ -155,6 +157,19 @@ Typical sources of noise: references exported from a different renderer than Chr
 - axe WCAG 2.2 AA. Serious and critical violations fail the test unless they are listed in `a11yExceptions`.
 
 Widths between the artboards have no reference. Check them for breakage only, with `qa:inspect --viewport-width … --screenshot …`.
+
+### Shortest and longest entry (EDIT-3)
+
+For each content type that a client edits, add two entries: one filled to its limits, and one with only the required fields. Leave both unconfirmed, so they show in previews and never on the live site. Run `npm run qa:smoke`, then look at both at every design viewport. Delete them afterwards: unconfirmed entries stop the build on launch day.
+
+### Speed test
+
+`npm run qa:speed` runs Lighthouse on every route in `dist/` with Playwright's Chromium and writes `qa/results/speed.md`: four scores, LCP, CLS and blocking time per page, slowest first, and the failed audits of each page below a floor.
+
+- It takes about five seconds a page, one page after another. It isn't part of `verify` or the Netlify build.
+- A page below the performance floor runs three times, and the middle run counts.
+- `is-crawlable` is skipped, because pages are `noindex` until launch.
+- The scores depend on the machine. Close other heavy programs, and compare runs from the same computer only. The local server doesn't compress files, so the live site is usually a little faster.
 
 ## 10. Approval and regression baselines
 

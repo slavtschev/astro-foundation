@@ -1,6 +1,6 @@
 # Architecture — Astro Foundation
 
-Status: v1.0 specification, December 2026. Versions checked against the official docs on 13 Dec 2026: Astro 7.5, Vite 8, Playwright 1.66, Node.js 24 LTS, TypeScript 6.
+Status: v1.1, December 2026. Versions checked against the official docs on 24 Dec 2026: Astro 7.5, Vite 8, Playwright 1.66, Lighthouse 13.9, Sanity 7.1, Node.js 24 LTS, TypeScript 6.
 
 ## 1. Purpose
 
@@ -46,7 +46,9 @@ Once per project: GitHub **Use this template** → clone → open Claude Code �
 ```
 astro-foundation/
 ├── CLAUDE.md                    [F] permanent rules for Claude Code (imports PROJECT.md)
-├── PROJECT.md                   [P] project facts and approved deviations
+├── PROJECT.md                   [P] project facts, profile and approved deviations
+├── EVIDENCE.md                  [P] the rules that apply to this project, and their proof
+├── old-addresses.txt            [P] optional: addresses of the site this one replaces
 ├── README.md                    [P] project readme (starts as the framework readme)
 ├── CHANGELOG.md                 [F] framework versions
 ├── FRAMEWORK_FEEDBACK.md        [P] framework improvements found during the project
@@ -60,11 +62,12 @@ astro-foundation/
 │   ├── source/                  [P] approved design export (HTML preferred)
 │   ├── reference/               [P] approved reference screenshots
 │   └── assets/                  [P] inbox for supplied assets (emptied by /build-page)
-├── docs/                        [F] framework documentation
-├── extras/sanity/               [F] opt-in Sanity module (copied into src/ when enabled)
+├── docs/                        [F] framework documentation; rules/ holds the rules
+├── extras/sanity/               [F] opt-in Sanity module (copied into src/ when enabled) and Studio starter
+├── studio/                      [P] optional: the Sanity Studio, copied from the starter
 ├── public/                      [P] files served as-is (favicons, OG images, _redirects)
 ├── qa/                          [F] Playwright QA system (baselines/ and QA_LOG.md are [P])
-├── scripts/                     [F] fluid.mjs, lint-styles.mjs, check-dist.mjs
+├── scripts/                     [F] fluid, lint-styles, check-dist, check-schema, addresses, redirects (.mjs)
 ├── src/
 │   ├── site.config.ts           [P] site identity, SEO defaults, indexing switch
 │   ├── fonts.config.ts          [P] font families for the Astro Fonts API
@@ -75,7 +78,7 @@ astro-foundation/
 │   ├── dev/                     [F] dev-only pages (tokens preview) and their integration
 │   ├── layouts/BaseLayout.astro [F] document shell: head, SEO, fonts, skip link
 │   ├── layouts/PageLayout.astro [P] project shell: header, main, footer
-│   ├── lib/                     [F] seo, url, navigation helpers (sanity/ when enabled)
+│   ├── lib/                     [F] seo, url, navigation, content helpers (sanity/ when enabled)
 │   ├── pages/                   [P] routes (robots.txt.ts is [F])
 │   ├── scripts/                 [F] disclosure.ts, form.ts (client-side enhancement)
 │   └── styles/                  index, reset, base, utilities [F] · tokens, typography [P]
@@ -96,6 +99,8 @@ The split between framework-owned and project-owned files does three jobs:
 2. **Safe updates.** Framework improvements can be pulled into an existing project by replacing framework-owned paths, with no risk to the design work (see `maintaining.md`).
 3. **Continuous improvement.** When a project needs a framework change, Claude Code makes it generically and logs it in `FRAMEWORK_FEEDBACK.md`, so it can be ported back to the template.
 
+Rules are framework-owned and generic (`docs/rules/`). Which of them apply, and the proof, is project-owned (`EVIDENCE.md`).
+
 Rule: project-specific code never goes into framework-owned files. Extend instead: wrap a component, add a project component, or add a project token.
 
 ## 5. Contracts between the pieces
@@ -112,6 +117,10 @@ These are the agreements that let independent steps fit together.
 | `qa/results/summary.md` | `docs/visual-qa.md` | QA reporter | `/visual-qa`, `/build-page`, `/pre-deploy` |
 | `TODO(project)`, `TODO(spec)`, `TODO(content)` markers | `CLAUDE.md` | Template, `/build-page` | `/new-project`, `/pre-deploy`, `check-dist.mjs` |
 | `PROJECT.md` | Template | `/new-project`, design decisions | Imported by `CLAUDE.md` into every session |
+| Profile (eight answers in `PROJECT.md`) | `.claude/skills/new-project/SKILL.md` | `/new-project` | Decides which rules apply; `/pre-deploy launch` |
+| `EVIDENCE.md`, one row per rule | `docs/rules/README.md` | `/new-project`; whoever proves a rule | `/pre-deploy` |
+| `dist/addresses.json`: `{ version, current, gone }`, path → page id or null | `scripts/addresses.mjs` | Every indexable build | The next production build, which reads it from the live site |
+| `site.launchedOn` with `site.indexable` | `src/lib/content.ts` | `/pre-deploy launch`, then a follow-up change | `publishable()`, `scripts/addresses.mjs` |
 
 ## 6. Technical decisions
 
@@ -129,6 +138,10 @@ These are the agreements that let independent steps fit together.
 | SEO | Own `SEO.astro` plus `@astrojs/sitemap` | Small, fully controlled, no extra dependency | SEO component packages |
 | Indexing | `site.indexable` plus Netlify `CONTEXT` drive robots meta and `robots.txt` | Unfinished sites and deploy previews are never indexed by accident | Manual noindex per page |
 | Client JS | No UI framework. Small progressive-enhancement modules | Most marketing sites need none. Fewer dependencies | React or Vue islands by default |
+| Unconfirmed content | `publishable()` decides from `indexable` and `launchedOn`: shown and marked, build stops, or left out | One place, any content source. Only `confirmed: true` counts, so a forgotten field fails on launch day | A filter in each query, which is easy to forget |
+| Old addresses | The live site publishes its address list, and the next build compares itself with it | No database, no account, no commit back to the repository | A list kept by hand, a redirects type in the CMS |
+| Speed test | Lighthouse with Playwright's Chromium, one page at a time, on request | Same browser as the other QA. The scores depend on the machine, so it doesn't block deploys | Lighthouse CI (server or accounts), a Netlify plugin |
+| Content model check | `check-schema.mjs` runs the schema files and records the validation rules they call | Works on the real schema without a Sanity login | Reading the source text, a lint plugin |
 | Forms | Netlify Forms plus native constraint validation, enhanced by `form.ts` | No backend, works without JS | Third-party form services |
 | CMS | Optional Sanity through `@sanity/client`, `@sanity/image-url`, `astro-portabletext` | `@sanity/astro` declares React, Sanity Studio and styled-components as required peers, which npm installs. Switch to it only for an embedded Studio or Visual Editing | Sanity on by default |
 | Hosting | Netlify Git integration. Deploy previews per PR | No CLI deploys, no credentials in the repo | Manual deploys |
@@ -212,6 +225,7 @@ Not added, because Claude Code or the platform already covers them: deploying (N
 | Visual component library (buttons, cards, heroes) | Never in the framework. Projects design their own |
 | CSS framework or utility classes beyond five layout helpers | Never |
 | React, Vue or Svelte | A project needs a complex interactive widget. Record why in `PROJECT.md` |
+| Preview of unpublished drafts (EDIT-5) | Planned as a step of its own. It needs pages rendered on request |
 | View transitions | A design specifies page transitions |
 | i18n routing | A project needs several languages |
 | CI workflows (GitHub Actions) | Several people contribute. Netlify deploy previews already build every PR |
@@ -272,3 +286,21 @@ Deviations from the implementation handoff and corrections to provided files, ea
 - Astro 7 also moves `astro preview` into the background when an agent runs it, not only `astro dev`. QA is unaffected because it serves `dist/` with `qa/serve.mjs`.
 - `npm audit`: 4 moderate findings in `css-what` through `svgo` through `astro` (upstream, build time only).
 - npm 11 install-script gating: the optional `fsevents` script is not approved; nothing depends on it.
+
+## 15. Implementation notes (v1.1.0)
+
+Deviations from the implementation brief (`docs/history/v1.1/`), each with its reason.
+
+| Change | Reason |
+|---|---|
+| `addresses.mjs` reads the live list in every indexable production build, not only once `launchedOn` is set | A page renamed between launch day and the `launchedOn` change would lose its old address |
+| Until `launchedOn` is set, a list that can't be read is a warning. Afterwards it stops the build | On launch day the domain may still show the old site, or nothing |
+| `addresses.mjs` writes nothing in deploy previews and branch deploys | Every page is `noindex` there, so the list would be empty |
+| A list with an unexpected format stops the build, and reading it times out after 20 seconds | A host that answers every address with a page would otherwise fail with an unreadable JSON error |
+| `scripts/redirects.mjs` is a file of its own. It also follows placeholders, query rules and forced rules, and leaves out rules with a country, language or role | `check-dist` should judge an address the way Netlify does |
+| `check-schema` asks for a help text on fields that are only sometimes hidden | Editors do see them |
+| A floor in `speed` may be above 100 | The brief tests the failure with a floor of 101 |
+| The demo site has its own small `astro.config.ts`, and `qa:demo` checks separately that the real one uses `addresses(site)` | A project that adds an adapter or required variables would break the demo |
+| `qa:demo` keeps the Studio packages in `qa/.cache/demo/studio/` until the lockfile changes | About a minute less on each run |
+
+`npm audit` in the Studio starter reports findings in packages that `sanity` installs. They are upstream and never reach the website.

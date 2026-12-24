@@ -155,7 +155,12 @@ How to fill this template
 
 - **SEO per page:** title, description, OG image (1200×630) per page id
 - **Forms:** fields (name, type, required), validation messages (verbatim), success and error states, destination (Netlify Forms), spam protection
-- **CMS (if Sanity):** document types and fields mapped to sections, which content is editable
+- **CMS (if Sanity):** which content is editable, and each field with its limit and the section it fills. Name the shortest and the longest case the design was drawn with.
+
+| Type | Field | Limit | Section | Shortest case | Longest case |
+|---|---|---|---|---|---|
+| service | name | 48 characters | services/list | "Massage" | 48 characters, two lines on mobile |
+
 - **Embeds, analytics, consent:**
 - **Performance:** the LCP element per page, font files budget
 - **Accessibility target:** WCAG 2.2 AA. Known exceptions approved by the designer:
