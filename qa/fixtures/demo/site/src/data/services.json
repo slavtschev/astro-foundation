@@ -1,0 +1,5 @@
+[
+  { "id": "s1", "slug": "first-visit", "name": "First visit", "confirmed": true },
+  { "id": "s2", "slug": "follow-up", "name": "Follow-up", "confirmed": true },
+  { "id": "s3", "slug": "group-class", "name": "Group class", "confirmed": false }
+]

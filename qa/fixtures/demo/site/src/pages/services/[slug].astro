@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { services } from '../../data/services';
+import { unconfirmed } from '../../lib/content';
+
+export const getStaticPaths = () =>
+  services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+
+const { service } = Astro.props;
+---
+
+<BaseLayout title={service.name} pageId={service.id}>
+  <main id="main" {...unconfirmed(service)}>
+    <h1>{service.name}</h1>
+  </main>
+</BaseLayout>

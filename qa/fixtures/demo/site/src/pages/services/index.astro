@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { services } from '../../data/services';
+import { unconfirmed } from '../../lib/content';
+---
+
+<BaseLayout title="Services">
+  <main id="main">
+    <h1>Services</h1>
+    <ul>
+      {services.map((service) => (
+        <li {...unconfirmed(service)}>
+          <a href={`/services/${service.slug}/`}>{service.name}</a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

@@ -29,6 +29,7 @@
     "qa:inspect": "node qa/inspect.mjs",
     "qa:report": "playwright show-report qa/results/html",
     "qa:selftest": "node qa/selftest.mjs",
+    "qa:demo": "node qa/demo.mjs",
     "qa:install": "playwright install chromium"
   },
   "dependencies": {
