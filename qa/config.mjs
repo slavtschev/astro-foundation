@@ -22,6 +22,14 @@ export const DEFAULT_VIEWPORTS = {
 
 export const DEFAULT_TOLERANCE = { pixelThreshold: 0.2, maxDiffRatio: 0.02, sizePx: 2, stylePx: 1 };
 
+/** Lowest Lighthouse scores a page may have (qa/speed.mjs). @type {Record<string, number>} */
+export const DEFAULT_SPEED = {
+  performance: 90,
+  accessibility: 100,
+  'best-practices': 100,
+  seo: 100,
+};
+
 export const SWEEP_WIDTHS = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 
 export const calibrating = env.QA_CALIBRATE === '1';
@@ -79,6 +87,16 @@ export function loadTargets(file = paths.targets) {
         if (!(k in DEFAULT_TOLERANCE)) fail(`tolerance.${k}`, 'is not a known tolerance');
         else if (!isNum(v) || /** @type {number} */ (v) < 0)
           fail(`tolerance.${k}`, 'must be a non-negative number');
+      }
+  }
+
+  if (t?.speed !== undefined) {
+    if (!isObject(t.speed)) fail('speed', 'must be an object');
+    else
+      for (const [k, v] of Object.entries(t.speed)) {
+        if (!(k in DEFAULT_SPEED)) fail(`speed.${k}`, 'is not a known score');
+        else if (!isNum(v) || /** @type {number} */ (v) < 0)
+          fail(`speed.${k}`, 'must be a non-negative number');
       }
   }
 
@@ -156,6 +174,8 @@ export function loadTargets(file = paths.targets) {
     ...t,
     referenceDir: resolve(t.referenceDir ?? 'design/reference'),
     tolerance: { ...DEFAULT_TOLERANCE, ...(t.tolerance ?? {}) },
+    /** @type {Record<string, number>} */
+    speed: { ...DEFAULT_SPEED, ...(t.speed ?? {}) },
     a11yExceptions: t.a11yExceptions ?? [],
     /** @type {{ id: string, path: string, viewports?: string[], sections: { id: string, sourceSelector?: string, box?: Record<string, { y: number, height: number }> }[], checks?: { viewport: string, selector: string, expect: Record<string, string> }[], mask?: string[] }[]} */
     pages: t.pages,
