@@ -1,11 +1,12 @@
 // @ts-check
 // Astro Foundation — static audit of dist/ (framework-owned). No browser.
 // node scripts/check-dist.mjs [--strict]
-// Errors exit 1. With --strict, leftover TODO( markers and unconfirmed content are errors
-// instead of warnings.
+// Errors exit 1. With --strict, leftover TODO( markers, unconfirmed content and old
+// addresses that lead nowhere are errors instead of warnings.
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { resolveFile } from '../qa/serve.mjs';
+import { parseRedirects, resolves } from './redirects.mjs';
 
 const ROOT = process.cwd();
 const DIST = resolve(process.env.QA_DIST ?? 'dist');
@@ -224,6 +225,24 @@ if (unconfirmedPages.length) {
     unconfirmedPages.join(', '),
     `${unconfirmedPages.length} page(s) with unconfirmed content`,
   );
+}
+
+// Addresses of an old site that this one replaces (EDIT-8): one path per line, # for comments.
+const OLD = join(ROOT, 'old-addresses.txt');
+if (existsSync(OLD)) {
+  const redirectsFile = join(DIST, '_redirects');
+  const rules = existsSync(redirectsFile)
+    ? parseRedirects(readFileSync(redirectsFile, 'utf8'))
+    : [];
+  const exists = (/** @type {string} */ path) => resolveFile(DIST, path) !== null;
+  const old = readFileSync(OLD, 'utf8')
+    .split('\n')
+    .map((line) => line.replace(/(^|\s)#.*$/, '').trim())
+    .filter(Boolean);
+  const lost = old.filter((address) => !resolves(address, { rules, exists, origin }));
+  for (const address of lost)
+    report(STRICT ? 'error' : 'warn', rel(OLD), `old address leads nowhere: ${address}`);
+  report('info', rel(OLD), `${old.length - lost.length} of ${old.length} old addresses resolve`);
 }
 
 // 4. localhost anywhere in text output.

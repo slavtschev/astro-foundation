@@ -9,10 +9,12 @@ import '../styles/index.css';
 
 export interface Props extends SeoProps {
   lang?: string;
+  /** Stable id of the content behind the page, e.g. the Sanity _id. Keeps its old address working. */
+  pageId?: string;
 }
 
 const site: SiteConfig = siteConfig;
-const { lang = site.lang, ...seo } = Astro.props;
+const { lang = site.lang, pageId, ...seo } = Astro.props;
 ---
 
 <!doctype html>
@@ -21,6 +23,7 @@ const { lang = site.lang, ...seo } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <SEO {...seo} />
+    {pageId && <meta name="page-id" content={pageId} />}
     {site.fonts.map((font) => (
       <Font cssVariable={font.cssVariable} preload={font.preload} />
     ))}

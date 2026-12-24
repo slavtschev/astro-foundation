@@ -4,6 +4,7 @@ import { site } from './src/site.config';
 import { fonts } from './src/fonts.config';
 import { normalizePath } from './src/lib/url';
 import { devPages } from './src/dev/integration';
+import { addresses } from './scripts/addresses.mjs';
 
 // /404/ and /404.html are never in the sitemap, whatever site.sitemapExclude says.
 const excluded = new Set(['/404/', '/404.html', ...site.sitemapExclude].map(normalizePath));
@@ -24,7 +25,7 @@ export default defineConfig({
       CONTEXT: envField.string({ context: 'server', access: 'public', optional: true }),
     },
   },
-  integrations: [sitemap({ filter: (page) => !isExcluded(page) }), devPages()],
+  integrations: [sitemap({ filter: (page) => !isExcluded(page) }), devPages(), addresses(site)],
   vite: {
     // Vite 8 minifies CSS with Lightning CSS. Keep prefixes for the supported browsers.
     build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] },
