@@ -1,0 +1,21 @@
+{
+  "name": "studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "check": "node ../scripts/check-schema.mjs src/schemaTypes/index.ts --strict && tsc --noEmit",
+    "build": "npm run check && sanity build",
+    "deploy": "npm run check && sanity deploy"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3"
+  }
+}

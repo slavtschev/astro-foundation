@@ -2,6 +2,8 @@ node_modules/
 dist/
 .astro/
 .netlify/
+studio/dist/
+studio/.sanity/
 .env
 .env.*
 !.env.example
